@@ -1,33 +1,42 @@
 # REVERSE ANYTHING X — Roadmap
 
-## Implemented in 4.1.0
+## Implemented in 4.2.0
 
-- Multi-engine static-analysis adapter framework.
-- Best-effort detection for APK, AAB, IPA, Java archives, managed/native PE, ELF, Mach-O, native libraries and web-source candidates.
-- Android APK adapters for locally installed JADX and Apktool.
-- Native-binary adapters for Ghidra headless and radare2.
-- Managed .NET adapter for ILSpy, with optional Ghidra cross-inspection.
-- Staged-copy processing, SHA-256 identity, per-tool timeouts, execution duration, logs, JSON manifest and Markdown report.
-- Explicit approval gate and input/workspace path validation.
-- Engine installation guide, report reference, FAQ, and architecture/engine/workflow SVG diagrams.
-- Unit tests for staged-copy preservation, missing engines, unsupported formats and path boundaries.
+- Multi-engine local static-analysis orchestration for APK, native PE/ELF/Mach-O, and managed .NET artifacts.
+- Dependency-free PE metadata parser for architecture, optional-header metadata and section table.
+- Dependency-free ELF header inspection for class, endianness, architecture, entry point and header-table offsets/counts.
+- Thin and universal Mach-O header/architecture inspection with byte-order handling.
+- JSON and Markdown binary metadata reports.
+- Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when the installed Ghidra supports the script.
+- radare2 analysis output retention and best-effort JSON extraction.
+- JADX + Apktool APK workflows and ILSpy managed .NET workflow.
+- Staged-copy analysis with input hashes checked before staging, after staging and after engine completion.
+- Symbolic-link path rejection and bounded-memory subprocess log streaming.
+- Structured manifest, per-engine status, duration, exit code and troubleshooting logs.
+- Engine setup guide, report reference, FAQ, and architecture/engine/workflow SVG diagrams.
+- Unit tests for PE/ELF/Mach-O metadata, malformed headers, staging, missing engines and workspace boundaries.
 
 ## Next milestones — not implemented yet
 
-### Analysis depth
-- PE section/RVA parsing with correct RVA-to-file-offset mapping and import/export metadata.
-- ELF program-header, section, dynamic symbol and relocation summaries.
-- Mach-O load-command, architecture-slice and symbol summaries.
-- Android manifest/resource summary and correlation between JADX and Apktool output.
-- Ghidra headless post-scripts to export functions, strings, symbols, imports, decompiler output and call graphs.
-- Structured radare2 JSON parsing into a unified function/symbol database.
-- ILSpy output indexing and metadata correlation.
+### Binary analysis depth
+- PE RVA-to-file-offset mapping, imports, exports, resources, relocations and Authenticode metadata.
+- ELF program-header/section-table traversal, dynamic symbols, relocations, notes and build IDs.
+- Mach-O load-command parsing, fat-slice inspection, symbols, dylibs and code-signing metadata.
+- Ghidra decompiler output, references, call graphs and cross-reference export through version-tested scripts.
+- Robust radare2 structured command orchestration with schema-aware output validation.
+- ILSpy decompilation output indexing and metadata correlation.
+
+### Android and Apple
+- AAB analysis through bundletool and APK-set generation where authorised.
+- Android manifest/resource indexing and correlation between JADX and Apktool output.
+- IPA extraction, embedded Mach-O correlation, plist and entitlement evidence.
+- Swift/Objective-C metadata and symbol analysis.
 
 ### Evidence intelligence
 - Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
 - Searchable symbol/string index and cross-reference navigation.
-- Reproducible project database and incremental analysis cache.
-- Evidence provenance, confidence labels and report diffing.
+- Reproducible project database, incremental analysis cache and report diffing.
+- Evidence provenance, confidence labels and finding-level citations to exact output files/locations.
 
 ### AI-assisted reconstruction
 - Optional local-model interface with explicit user-controlled provider configuration.
@@ -40,9 +49,10 @@
 - Exportable HTML/PDF reports.
 - Plugin/adapter SDK and integration tests against pinned tool versions.
 
-### Security
+### Security and reliability
 - Optional isolated worker/container integration for hostile samples.
-- Resource limits and safer subprocess handling.
-- Tool version checks and signed provenance metadata.
+- Resource limits, tool version checks and signed provenance metadata.
+- Cross-platform CI including Windows and macOS.
+- Integration tests against pinned Ghidra, JADX, Apktool, radare2 and ILSpy releases.
 
 Roadmap items are plans, not current features. Each item must be implemented and tested before being advertised as supported.
