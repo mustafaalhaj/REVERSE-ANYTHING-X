@@ -44,7 +44,11 @@ class REAIntegrationTests(unittest.TestCase):
             elf[:7] = b"\x7fELF\x02\x01\x01"
             elf[16:18] = (2).to_bytes(2, "little")
             elf[18:20] = (62).to_bytes(2, "little")
+            elf[24:32] = (0x401000).to_bytes(8, "little")
+            elf[32:40] = (64).to_bytes(8, "little")
             elf[54:56] = (56).to_bytes(2, "little")
+            elf[56:58] = (2).to_bytes(2, "little")
+            elf[58:60] = (64).to_bytes(2, "little")
             workspace, target = self.workspace_with(tmp, "sample.elf", bytes(elf))
             with patch("omniverse.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
                 "omniverse.adapters._run", side_effect=self.fake_run
