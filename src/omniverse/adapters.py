@@ -47,7 +47,11 @@ def _tool_candidates(name: str) -> tuple[str, ...]:
     if name == "jadx":
         launcher = "jadx.bat" if windows else "jadx"
         home = os.environ.get("JADX_HOME")
-        return (launcher, str(Path(home) / "bin" / launcher)) if home else (launcher,)
+        candidates = ["jadx.exe", launcher]
+        if home:
+            candidates.insert(1, str(Path(home) / "bin" / "jadx.exe"))
+            candidates.append(str(Path(home) / "bin" / launcher))
+        return tuple(candidates)
     if name == "apktool":
         return ("apktool.bat", "apktool") if windows else ("apktool",)
     if name == "ilspycmd":
@@ -133,16 +137,21 @@ def detect_target(path: Path) -> str:
 
 def _command_for_batch(executable: str, args: list[str]) -> list[str]:
     if os.name == "nt" and executable.lower().endswith((".bat", ".cmd")):
-        return [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", executable, *args]
+        # Batch files are interpreted by cmd.exe even when subprocess uses shell=False.
+        # Reject untrusted cmd metacharacters rather than risking argument re-interpretation.
+        unsafe = set("&|<>^%!\\r\\n")
+        if any(any(char in value for char in unsafe) for value in [executable, *args]):
+            raise ValueError("Batch-wrapper arguments contain cmd.exe metacharacters. Move the workspace/sample to a path without &, |, <, >, ^, %, or !.")
+        return [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/v:off", "/c", executable, *args]
     return [executable, *args]
 
 
 def _run(tool: str, executable: str, args: list[str], output_dir: Path, timeout: int) -> ToolResult:
     """Run a local static-analysis CLI without a shell and stream logs to disk."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    command = _command_for_batch(executable, args)
     started = time.monotonic()
     try:
+        command = _command_for_batch(executable, args)
         with (output_dir / "stdout.log").open("w", encoding="utf-8", errors="replace") as stdout, \
              (output_dir / "stderr.log").open("w", encoding="utf-8", errors="replace") as stderr:
             completed = subprocess.run(command, stdout=stdout, stderr=stderr, text=True,
@@ -151,6 +160,8 @@ def _run(tool: str, executable: str, args: list[str], output_dir: Path, timeout:
         status = "success" if completed.returncode == 0 else "failed"
         detail = "" if status == "success" else "Review stderr.log and verify the installed engine version."
         return ToolResult(tool, status, command, str(output_dir), completed.returncode, duration, detail)
+    except ValueError as exc:
+        return ToolResult(tool, "error", [], str(output_dir), detail=str(exc))
     except subprocess.TimeoutExpired:
         return ToolResult(tool, "timeout", command, str(output_dir),
                           duration_seconds=round(time.monotonic() - started, 3),
