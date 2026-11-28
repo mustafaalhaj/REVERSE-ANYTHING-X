@@ -52,8 +52,8 @@ class REAIntegrationTests(unittest.TestCase):
             workspace, target = self.workspace_with(tmp, "sample.elf", bytes(elf))
             with patch("reverse_anything_x.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
                 "reverse_anything_x.adapters._run", side_effect=self.fake_run
-            ) as runner, patch("reverse_anything_x.adapters._run_ghidra", side_effect=self.fake_run), patch(
-                "reverse_anything_x.adapters._run_radare2", side_effect=self.fake_run
+            ) as runner, patch("reverse_anything_x.adapters._run_ghidra", side_effect=lambda executable, staged, root, safe_stem, timeout: ToolResult("ghidra", "success", [], str(root), 0, 0.01)), patch(
+                "reverse_anything_x.adapters._run_radare2", side_effect=lambda executable, staged, root, timeout: ToolResult("radare2", "success", [], str(root), 0, 0.01)
             ):
                 report = run_deep_analysis(target, workspace, rea_function="main", rea_provider="ghidra")
             self.assertIn("rea", report["selected_adapters"])
