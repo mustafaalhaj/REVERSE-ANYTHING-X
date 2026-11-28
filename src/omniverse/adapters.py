@@ -218,18 +218,24 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
     candidate = Path(os.path.abspath(target.expanduser()))
-    try:
-        relative = candidate.relative_to(input_root)
-    except ValueError as exc:
-        raise ValueError("Target must be inside WORKSPACE/INPUT.") from exc
-    cursor = input_root
-    for part in relative.parts:
-        cursor = cursor / part
+    if not candidate.is_file():
+        raise ValueError("Target must be an existing file inside WORKSPACE/INPUT.")
+    # Check the caller-supplied path before canonicalising it; then compare
+    # canonical paths so Windows short/long path aliases are handled safely.
+    cursor = candidate
+    while True:
         if cursor.is_symlink():
             raise ValueError("Symbolic links are not accepted as analysis targets.")
-    target = candidate.resolve()
-    if not target.is_file() or input_root not in target.parents:
-        raise ValueError("Target must be an existing file inside WORKSPACE/INPUT.")
+        if cursor.resolve() == input_root:
+            break
+        if cursor.parent == cursor:
+            break
+        cursor = cursor.parent
+    target = candidate.resolve(strict=True)
+    try:
+        target.relative_to(input_root)
+    except ValueError as exc:
+        raise ValueError("Target must be inside WORKSPACE/INPUT.") from exc
 
     before = sha256_file(target)
     kind = detect_target(target)
