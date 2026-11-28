@@ -47,6 +47,28 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             self.assertTrue((Path(report["analysis_root"]) / "analysis_manifest.json").is_file())
             self.assertTrue((Path(report["analysis_root"]) / "DEEP_ANALYSIS_REPORT.md").is_file())
 
+    def test_asar_uses_optional_rea_cli_and_writes_handoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "application.asar", b"ASAR")
+            def fake_run(tool, executable, args, output_dir, timeout):
+                return ToolResult(tool, "success", [executable, *args], str(output_dir), 0, 0.01)
+            with patch("omniverse.adapters.discover_tool", return_value="/fake/rea"), patch(
+                "omniverse.adapters._run", side_effect=fake_run
+            ):
+                report = run_deep_analysis(target, workspace, timeout=30)
+            self.assertEqual(report["target_type"], "web-source")
+            self.assertEqual(report["results"][0]["tool"], "rea")
+            self.assertIn("analyze-javascript-application", report["results"][0]["command"])
+            self.assertTrue((Path(report["analysis_root"]) / "REA_HANDOFF.md").is_file())
+
+    def test_rea_function_option_is_rejected_for_non_native_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "sample.apk", b"APK")
+            with patch("omniverse.adapters._run") as runner:
+                with self.assertRaises(ValueError):
+                    run_deep_analysis(target, workspace, rea_function="main")
+                runner.assert_not_called()
+
     def test_missing_android_tools_are_reported_without_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, target = self.make_workspace(tmp, "sample.apk", b"PK\x03\x04" + b"data")
