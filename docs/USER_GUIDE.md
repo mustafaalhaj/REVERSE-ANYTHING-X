@@ -46,8 +46,6 @@ This produces:
 - `ANALYSIS/00_EXECUTIVE_SUMMARY.md`
 - `ANALYSIS/01_INPUT_INVENTORY.csv`
 - `ANALYSIS/02_FORMAT_AND_PLATFORM_REPORT.md`
-- `ANALYSIS/03_SOURCE_RECOVERY_REPORT.md`
-- `ANALYSIS/04_DATABASE_SCHEMA_REPORT.md` when SQLite files are present
 - `ANALYSIS/sqlite_*_schema.md` for each readable SQLite database
 - `ANALYSIS/container_*.md` for ZIP-compatible containers
 - `LOGS/input_hashes.csv`
@@ -88,7 +86,30 @@ Read SKILL.md and skills/web-application-analysis/SKILL.md. Map the supplied fro
 Read SKILL.md and skills/database-recovery/SKILL.md. Inspect SQLite schema only. Do not export row values, credentials or personal data.
 ```
 
-## 5. Optional APK decompilation
+## 5. Multi-engine static analysis
+
+Read the [Engine Setup Guide](ENGINE_SETUP.md) and install only the engines you need. Check detection first:
+
+```powershell
+reverse-anything doctor
+```
+
+After reviewing the inventory and confirming authorisation, run the matching adapter against a staged copy:
+
+```powershell
+# Android APK: JADX + Apktool
+reverse-anything deep-analyze --file sample.apk --approve
+
+# Native PE / ELF / Mach-O: Ghidra + radare2
+reverse-anything deep-analyze --file sample.exe --approve
+
+# Managed .NET: ILSpy + optional Ghidra
+reverse-anything deep-analyze --file managed.dll --approve
+```
+
+Use `--timeout 3600` for a longer per-engine timeout when appropriate. Outputs are placed in a hash-qualified folder under `ANALYSIS/deep/`. The adapter records missing tools and unsupported formats rather than pretending the analysis succeeded. See [Analysis Reports](ANALYSIS_REPORTS.md) for the output map.
+
+## 6. Optional APK decompilation
 
 Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `reverse-anything doctor` detects them. Then explicitly approve the static decompilation:
 
@@ -98,7 +119,7 @@ reverse-anything android-decompile --file sample.apk --approve-decompile
 
 Both tools may run if available. Each gets a separate output directory and logs. A non-zero exit code must be investigated. The target APK is not executed. The command only supports APK files in this release.
 
-## 6. Rebuild into a separate project
+## 7. Rebuild into a separate project
 
 Do not start reconstruction until the reports have been reviewed. Ask the AI assistant to prepare:
 
@@ -112,14 +133,14 @@ Do not start reconstruction until the reports have been reviewed. Ask the AI ass
 
 After reviewing the plan, approve writing only into `WORKSPACE/REBUILT_PROJECT`. Never merge decompiled third-party code or assets without proper rights. Newly written code is Tier D, not recovered source.
 
-## 7. Run tests
+## 8. Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 python -m compileall -q src
 ```
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | What to check |
 |---|---|
@@ -131,7 +152,9 @@ python -m compileall -q src
 | Workspace created in the wrong place | Run `reverse-anything init-workspace --path C:\\desired\\path\\WORKSPACE` and use `--workspace` on analysis commands |
 | Decompiler output differs from original | Expected; decompilation is approximate and can lose names, comments, formatting and project structure |
 
-## 9. Privacy checklist
+## 10. Privacy checklist
+
+Staging a sample is a non-destructive workflow safeguard, not a sandbox. External parsers still process untrusted data; use an isolated machine for suspicious samples.
 
 - Do not place API keys, keystores, passwords, customer databases, or unrelated personal data in INPUT.
 - Do not commit WORKSPACE contents to GitHub.
