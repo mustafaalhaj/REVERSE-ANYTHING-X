@@ -3,10 +3,13 @@
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionIterator;
+import ghidra.program.model.listing.Instruction;
+import ghidra.program.model.listing.InstructionIterator;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.DataIterator;
 import ghidra.program.model.symbol.Symbol;
 import ghidra.program.model.symbol.SymbolIterator;
+import ghidra.program.model.symbol.Reference;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -53,6 +56,32 @@ public class RaxExport extends GhidraScript {
                 symbolCount++;
             }
         }
+        int callCount = 0;
+        try (BufferedWriter w = writer(new File(out, "call_edges.csv"))) {
+            w.write("source_name,source_address,callsite_address,target_name,target_address\\n");
+            FunctionIterator functions = currentProgram.getFunctionManager().getFunctions(true);
+            while (functions.hasNext()) {
+                monitor.checkCancelled();
+                Function source = functions.next();
+                if (source.isExternal()) continue;
+                InstructionIterator instructions = currentProgram.getListing().getInstructions(source.getBody(), true);
+                while (instructions.hasNext()) {
+                    monitor.checkCancelled();
+                    Instruction instruction = instructions.next();
+                    Reference[] refs = currentProgram.getReferenceManager().getReferencesFrom(instruction.getAddress());
+                    for (Reference ref : refs) {
+                        if (!ref.getReferenceType().isCall()) continue;
+                        Function target = currentProgram.getFunctionManager().getFunctionContaining(ref.getToAddress());
+                        if (target == null) target = currentProgram.getFunctionManager().getFunctionAt(ref.getToAddress());
+                        if (target == null) continue;
+                        w.write(csv(source.getName()) + "," + csv(source.getEntryPoint().toString()) + "," +
+                            csv(instruction.getAddress().toString()) + "," + csv(target.getName()) + "," +
+                            csv(target.getEntryPoint().toString()) + "\\n");
+                        callCount++;
+                    }
+                }
+            }
+        }
         int stringCount = 0;
         try (BufferedWriter w = writer(new File(out, "strings.csv"))) {
             w.write("address,value\n");
@@ -69,6 +98,6 @@ public class RaxExport extends GhidraScript {
                 }
             }
         }
-        println("RAX_EXPORT functions=" + functionCount + " symbols=" + symbolCount + " strings=" + stringCount);
+        println("RAX_EXPORT functions=" + functionCount + " symbols=" + symbolCount + " strings=" + stringCount + " calls=" + callCount);
     }
 }
