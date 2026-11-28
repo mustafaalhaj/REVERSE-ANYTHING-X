@@ -103,7 +103,7 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 
 | Layer | Responsibility | What it does not imply |
 |---|---|---|
-| Python CLI | Creates the workspace, inventories files, hashes inputs, detects formats, checks local tools, inspects SQLite schema, and invokes the optional APK adapter | It is not a full reverse-engineering suite by itself |
+| Python CLI | Creates the workspace, inventories files, hashes inputs, detects formats, checks local tools, inspects SQLite schema, and orchestrates approved local analysis adapters | It is not a full reverse-engineering suite by itself |
 | Master orchestrator | Chooses a workflow, applies safety rules, and coordinates specialist instructions | It does not magically install tools or inspect files without access |
 | Specialist skills | Provide platform-specific checklists and analysis guidance | A skill is not a compiled integration or proof that a tool ran |
 | External analysis tools | Perform specialised decompilation or binary inspection when installed locally | Their presence and output do not guarantee complete source recovery |
@@ -232,7 +232,7 @@ After reviewing the APK and confirming you are authorised to inspect it:
 reverse-anything android-decompile --file app.apk --approve-decompile
 ```
 
-Outputs go to `WORKSPACE/ANALYSIS/decompiled/<apk-name>/`. The adapter uses static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
+Outputs go to a hash-qualified folder under `WORKSPACE/ANALYSIS/deep/`. The adapter stages a copy before invoking static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
 
 ## Multi-engine deep analysis (4.1.0)
 
@@ -265,9 +265,21 @@ reverse-anything deep-analyze --file sample.exe --approve
 reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
 ```
 
-The target must be inside `WORKSPACE/INPUT`. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>/`, including `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. The separate `android-decompile` command remains available for the original APK-only workflow.
+The target must be inside `WORKSPACE/INPUT`. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including a staged input copy, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. The `android-decompile` command remains as a compatibility alias to the same staged-copy pipeline.
 
 **Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. iOS, AAB, dynamic debugging, automated call-graph fusion, and an AI reasoning agent are not yet implemented.
+
+## Engine map and analysis flow
+
+<p align="center">
+  <img src="docs/assets/engine-matrix.svg" alt="Engine integration matrix" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/deep-analysis-flow.svg" alt="Approved deep-analysis workflow" width="100%">
+</p>
+
+See the [Engine Setup Guide](docs/ENGINE_SETUP.md) for official installation sources and PATH configuration, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
 
 ## Evidence and recovery levels
 
@@ -287,7 +299,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q src
 ```
 
-GitHub Actions runs the unit test suite on pushes and pull requests.
+GitHub Actions runs the unit test suite on Python 3.10–3.13 for pushes and pull requests.
 
 ## Responsible use and security
 
