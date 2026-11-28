@@ -81,36 +81,38 @@ def _read_radare(path: Path) -> list[dict[str, Any]]:
 
 
 def _read_call_edges(path: Path, function_nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
+            return []
+        by_address = {
+            item["address"]: item["id"]
+            for item in function_nodes
+            if item["source_engine"] == "ghidra" and item["address"]
+        }
+        edges = []
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            for index, row in enumerate(csv.DictReader(stream)):
+                if index >= MAX_RECORDS:
+                    break
+                source_id = by_address.get(row.get("source_address", ""))
+                target_id = by_address.get(row.get("target_address", ""))
+                if not source_id or not target_id:
+                    continue
+                callsite = row.get("callsite_address", "")
+                identity = "|".join((source_id, target_id, callsite, path.name)).encode("utf-8", "replace")
+                edges.append({
+                    "id": hashlib.sha256(identity).hexdigest()[:20],
+                    "type": "call",
+                    "source": source_id,
+                    "target": target_id,
+                    "callsite_address": callsite or None,
+                    "source_engine": "ghidra",
+                    "source_file": path.name,
+                    "confidence": "tool-derived",
+                })
+        return edges
+    except (OSError, UnicodeError, csv.Error):
         return []
-    by_address = {
-        item["address"]: item["id"]
-        for item in function_nodes
-        if item["source_engine"] == "ghidra" and item["address"]
-    }
-    edges = []
-    with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        for index, row in enumerate(csv.DictReader(stream)):
-            if index >= MAX_RECORDS:
-                break
-            source_id = by_address.get(row.get("source_address", ""))
-            target_id = by_address.get(row.get("target_address", ""))
-            if not source_id or not target_id:
-                continue
-            callsite = row.get("callsite_address", "")
-            identity = "|".join((source_id, target_id, callsite, path.name)).encode("utf-8", "replace")
-            edges.append({
-                "id": hashlib.sha256(identity).hexdigest()[:20],
-                "type": "call",
-                "source": source_id,
-                "target": target_id,
-                "callsite_address": callsite or None,
-                "source_engine": "ghidra",
-                "source_file": path.name,
-                "confidence": "tool-derived",
-            })
-    return edges
-
 
 def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
     """Merge exported engine facts into a provenance-labelled, deduplicated evidence index."""
