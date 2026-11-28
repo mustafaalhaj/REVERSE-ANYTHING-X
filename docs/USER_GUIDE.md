@@ -123,8 +123,9 @@ For PE, ELF and Mach-O files, the built-in parser writes `BINARY_METADATA.md` an
 - `ghidra-evidence/functions.csv` — function names, entry addresses, body sizes and flags.
 - `ghidra-evidence/symbols.csv` — symbol names, addresses, types and source labels.
 - `ghidra-evidence/strings.csv` — defined string data and addresses.
+- `ghidra-evidence/call_edges.csv` — direct call sites linking source and target functions.
 
-These are static-analysis leads. Header metadata is not disassembly, and a missing CSV may mean Ghidra did not run the script successfully. Review the Ghidra logs before drawing conclusions.
+These are static-analysis leads. Direct call edges are limited to references Ghidra classifies as calls and are not a complete call graph. Header metadata is not disassembly, and a missing CSV may mean Ghidra did not run the script successfully. Review the Ghidra logs before drawing conclusions.
 
 ## 6. Optional APK decompilation
 
