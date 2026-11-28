@@ -175,12 +175,15 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
     kind = detect_target(target)
     fingerprint = sha256_file(target)
     safe_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.stem)[:48] or "target"
-    root = workspace / "ANALYSIS" / "deep" / f"{safe_stem}_{fingerprint[:12]}"
+    safe_label = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.name)[:60] or "target"
+    root = workspace / "ANALYSIS" / "deep" / f"{safe_label}_{fingerprint[:12]}"
     staged_dir = root / "input"
     staged_dir.mkdir(parents=True, exist_ok=True)
     staged_target = staged_dir / target.name
     if not staged_target.exists() or sha256_file(staged_target) != fingerprint:
         shutil.copy2(target, staged_target)
+    if sha256_file(staged_target) != fingerprint:
+        raise RuntimeError("Staged-copy SHA-256 mismatch; refusing to run analysis engines.")
 
     results: list[ToolResult] = []
     selected: list[str] = []
@@ -260,6 +263,11 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
             "Unknown file type. No external engine was launched; identify the format before selecting a specialist workflow.",
         ))
 
+    try:
+        input_unchanged = sha256_file(target) == fingerprint
+    except OSError:
+        input_unchanged = False
+
     report = {
         "schema_version": 1,
         "target": str(target),
@@ -273,7 +281,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
         "safety": {
             "target_executed": False,
             "network_access": False,
-            "input_modified": False,
+            "input_modified": not input_unchanged,
+            "input_unchanged": input_unchanged,
             "tools_processed_staged_copy": True,
             "note": "Static-analysis tools process a staged copy only after explicit user approval. Tool output is evidence, not proof of original source recovery.",
         },
@@ -298,7 +307,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
     )
     lines += [
         "", "## Evidence and safety", "",
-        "- Original INPUT file was not modified; external tools received a staged copy.",
+        f"- Original INPUT hash unchanged after analysis: **{input_unchanged}**.",
+        "- External tools received a staged copy; the original input is kept separate.",
         "- The target application was not launched and this workflow made no network requests.",
         "- Decompiler output is a derived representation, not original source code.",
         "- A successful process exit does not prove that every function or resource was recovered.",
