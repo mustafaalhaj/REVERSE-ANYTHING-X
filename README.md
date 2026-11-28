@@ -42,6 +42,60 @@ The project is designed for practical software analysis across Android, iOS/macO
   <img src="docs/assets/architecture.svg" alt="REVERSE ANYTHING X architecture diagram" width="100%">
 </p>
 
+## Project overview
+
+REVERSE ANYTHING X is built around a simple idea: **understand the software artifact before attempting to rebuild it**. Instead of promising a one-click recovery of every application, it organises the reverse-engineering process into repeatable stages: identify, inspect, analyse, document, and — when approved — reconstruct.
+
+The toolkit is intended for software developers, maintainers, security researchers working within an authorised scope, migration teams, and engineers who need to understand legacy applications or software artifacts for which the original project files are incomplete or unavailable.
+
+### Typical use cases
+
+- **Legacy application assessment:** map the files, frameworks, resources, manifests, and database structures present in an application package.
+- **Android application inspection:** review APK metadata, resources, manifest information, DEX-related artifacts, and optionally run supported static decompilation tools.
+- **Desktop software analysis:** identify executable formats and assess whether a supplied Windows binary appears to contain managed .NET components or native code.
+- **Web application review:** organise supplied HTML, CSS, JavaScript bundles, source maps, manifests, and static assets for further inspection.
+- **Database structure discovery:** inspect SQLite tables, indexes, views, and schema definitions without exporting user records by default.
+- **Software migration and reconstruction:** turn verified findings into a technical specification and a separately implemented replacement project.
+- **Technical documentation:** produce inventories, hashes, evidence notes, limitations, and a reproducible analysis trail.
+
+### Analysis workflow
+
+1. **Identify** — classify the supplied files and detect likely formats and platforms.
+2. **Preserve** — keep the original input separate and record SHA-256 hashes.
+3. **Inspect** — inventory files, list supported package contents, and inspect local database schemas.
+4. **Select tools** — check which optional tools are installed before attempting specialised analysis.
+5. **Analyse** — use the relevant specialist skill and record the evidence behind each conclusion.
+6. **Assess recovery** — distinguish original source files from decompiled output and inferred behaviour.
+7. **Plan reconstruction** — document architecture, features, dependencies, data structures, unknowns, and acceptance criteria.
+8. **Rebuild with approval** — create a new implementation in a separate directory and verify it with tests.
+
+### What the reports help answer
+
+- What files and file types are present?
+- Which platforms or technologies are suggested by the available evidence?
+- Which optional analysis tools are installed on this machine?
+- What database structures can be identified without exposing record contents?
+- Which findings are confirmed, which are tool-generated, and which remain assumptions?
+- What can realistically be recovered from the supplied artifact?
+- What additional source files, credentials, API contracts, or backend components are still missing?
+- What would be required to build and test a clean replacement?
+
+### Design principles
+
+- **Local-first:** analysis is performed on the user's machine; the CLI does not upload target files to a remote service.
+- **Evidence-driven:** findings should be traceable to files, metadata, tool output, or explicitly stated assumptions.
+- **Non-destructive:** original input is kept separate from analysis output and new project files.
+- **Modular:** specialist skills provide focused workflows for different software platforms and artifact types.
+- **Tool-aware:** optional tools are detected rather than assumed to be installed.
+- **Honest recovery claims:** decompilation is approximate; a reconstructed implementation is new work, not recovered original source.
+- **Approval-gated:** sensitive analysis steps and reconstruction writes require explicit user approval.
+
+### Important technical limitations
+
+Reverse engineering has limits. A compiled client application usually cannot reveal private server-side source code, remote databases, deployment secrets, or services that are not included in the supplied files. Obfuscation, optimisation, stripping, encryption, missing symbols, and platform protections can reduce what can be understood. Even when decompilation succeeds, names, comments, formatting, build configuration, and original project structure may be missing.
+
+The current release is primarily a static-analysis and workflow toolkit. It is not a universal decompiler, dynamic malware sandbox, debugger, or automatic source-code restoration system. See the [Roadmap](ROADMAP.md) for planned integrations that are not yet implemented.
+
 ## Quick start — Windows 10/11
 
 **Requirements:** Python 3.10 or newer. No third-party Python package is required for inventory and SQLite schema inspection.
