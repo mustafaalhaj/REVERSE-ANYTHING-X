@@ -9,6 +9,7 @@
 - JSON and Markdown binary metadata reports.
 - Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when the installed Ghidra supports the script.
 - radare2 analysis output retention and best-effort JSON extraction.
+- Unified provenance-labelled evidence index that normalises Ghidra CSV and radare2 JSON facts into searchable JSON/Markdown node records (cross-reference edges are not yet inferred).
 - JADX + Apktool APK workflows and ILSpy managed .NET workflow.
 - Staged-copy analysis with input hashes checked before staging, after staging and after engine completion.
 - Symbolic-link path rejection and bounded-memory subprocess log streaming.
@@ -36,7 +37,7 @@
 - Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
 - Searchable symbol/string index and cross-reference navigation.
 - Reproducible project database, incremental analysis cache and report diffing.
-- Evidence provenance, confidence labels and finding-level citations to exact output files/locations.
+- Cross-reference edges, call-graph fusion, evidence confidence scoring and finding-level citations to exact output locations.
 
 ### AI-assisted reconstruction
 - Optional local-model interface with explicit user-controlled provider configuration.
