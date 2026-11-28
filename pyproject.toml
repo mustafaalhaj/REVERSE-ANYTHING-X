@@ -3,15 +3,34 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omniverse-infinity-x"
-version = "4.0.0"
-description = "Local-first authorised reverse-engineering and reconstruction toolkit"
+name = "reverse-anything-x"
+version = "4.0.1"
+description = "Local-first software reverse-engineering toolkit for authorized analysis, source-recovery assessment, and evidence-driven reconstruction"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = []
+keywords = [
+  "reverse-engineering",
+  "software-analysis",
+  "static-analysis",
+  "decompilation",
+  "source-recovery",
+  "software-reconstruction",
+  "android-apk",
+  "binary-analysis",
+  "dotnet",
+  "ios-analysis",
+  "sqlite",
+  "web-analysis",
+  "ai-agent",
+  "agent-skills",
+  "python",
+  "local-first"
+]
 
 [project.scripts]
+reverse-anything = "omniverse.cli:main"
 omniverse = "omniverse.cli:main"
 
 [tool.setuptools.packages.find]
