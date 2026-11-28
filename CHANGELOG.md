@@ -1,4 +1,14 @@
-# Changelog
+# REVERSE ANYTHING X — Changelog
+
+## 4.3.0 — Unified project identity and package structure
+
+- Established `reverse_anything_x` as the canonical Python package.
+- Routed CLI entry points through the branded package and added the `reverse-anything-x` command.
+- Removed the old branded package and legacy orchestrator skill instead of keeping duplicate implementation trees.
+- Updated tests to import the canonical package and added identity/entry-point checks.
+- Standardised specialist skills, user guides, release docs, reports, CI naming and package metadata.
+- Corrected duplicate and malformed report documentation and aligned roadmap claims with implemented capabilities.
+- Kept the actual repository rename as a GitHub metadata task because the connected GitHub interface does not expose the repository-settings rename operation.
 
 ## 4.2.0 — Binary metadata and evidence exports
 
@@ -14,25 +24,13 @@
 ## 4.1.0 — Multi-engine analysis foundation
 
 - Added local adapters for Ghidra headless, radare2, JADX, Apktool and ILSpy.
-- Added dependency-free PE/ELF/Mach-O header and section metadata reports.
-- Added an optional Ghidra post-script for function, symbol and defined-string CSV evidence.
-- Added radare2 JSON evidence capture when output is parseable.
 - Added staged-copy analysis, SHA-256 identity, duration tracking, structured manifests and per-engine status reports.
 - Unified the APK compatibility command with the staged-copy analysis pipeline.
-- Added CLI timeout validation and clearer doctor output.
 - Added engine setup, analysis report, FAQ documentation and SVG architecture diagrams.
 
-## 4.0.1 — REVERSE ANYTHING X rebrand
+## 4.0.1 — Initial REVERSE ANYTHING X public identity
 
-- Renamed the public project identity to REVERSE ANYTHING X.
-- Added the `reverse-anything` CLI command while retaining `omniverse` as a compatibility alias.
-- Updated project documentation, skills, security text and banner.
-- Kept the Python import package name `omniverse` for compatibility.
-
-## 4.0.0 — Initial public-ready skills and CLI release
-
-- Added root orchestrator Skill and eight specialist Skills.
-- Added local inventory, SHA-256 manifest, file-signature heuristics and ZIP listing.
-- Added read-only SQLite schema inspection without exporting row contents.
-- Added optional static APK adapter using installed JADX/Apktool after explicit approval.
-- Added tool discovery, user guide, SVG diagrams, GitHub Actions tests and repository safety files.
+- Introduced the REVERSE ANYTHING X project identity, tagline and branded CLI.
+- Added the master orchestrator and specialist analysis skills.
+- Added local inventory, SHA-256 manifest, file-signature heuristics, ZIP listing and read-only SQLite schema inspection.
+- Added the initial approval-gated Android APK static-analysis workflow.
