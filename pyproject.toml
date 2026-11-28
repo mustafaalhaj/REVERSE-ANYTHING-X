@@ -24,7 +24,6 @@ keywords = [
 [project.scripts]
 reverse-anything = "reverse_anything_x.cli:main"
 reverse-anything-x = "reverse_anything_x.cli:main"
-omniverse = "reverse_anything_x.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
