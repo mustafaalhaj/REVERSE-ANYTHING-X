@@ -1,23 +1,22 @@
 # REVERSE ANYTHING X — Roadmap
 
-## Implemented in 4.0.1
-- REVERSE ANYTHING X project branding and updated documentation.
-- `reverse-anything` CLI command, with the old `omniverse` command retained as a compatibility alias.
-- Master and specialist AI-agent skills.
-- Local static file inventory and hash reporting.
-- ZIP-compatible package member listing.
-- Read-only SQLite schema inspection.
-- Optional Android APK decompilation adapter with JADX/Apktool.
-- Tool discovery, documentation, tests, and CI.
+## Implemented in 4.1.0
+- Multi-engine static-analysis adapter framework.
+- Artifact detection for Android APK, .NET PE, native PE, ELF, Mach-O, and web-source candidates.
+- Android adapters for locally installed JADX and Apktool.
+- Native-binary adapters for Ghidra headless analysis and radare2.
+- .NET adapter for ILSpy command-line decompilation, with optional Ghidra cross-inspection.
+- Explicit approval gate, per-tool timeouts, separate output folders, logs, JSON manifest, and Markdown report.
+- Detection tests for ELF, Mach-O, APK, and non-PE inputs.
 
-## Planned — not implemented yet
-- Android AAB automation.
-- iOS/Mach-O static analysis adapters.
-- .NET ILSpy integration.
-- Ghidra project automation for native binaries.
-- Web source-map and dependency-graph extraction.
-- Standardised architecture/API evidence extraction.
-- Platform-specific reconstruction templates and automated regression scaffolds.
+## Next milestones — not implemented yet
+- Reliable PE section/RVA parsing and managed-runtime metadata reports.
+- Ghidra export scripts for functions, strings, symbols, imports, decompiler output and call graphs.
+- radare2 JSON parsing into a unified symbol/function database.
+- Android manifest/resource summaries and JADX/Apktool output correlation.
+- Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
+- Web bundle and source-map graph extraction.
+- Desktop GUI with project browser, evidence graph and report viewer.
 - Optional isolated dynamic-analysis adapters.
 
 Roadmap items are plans, not current features. Each item must be implemented and tested before being advertised as supported.
