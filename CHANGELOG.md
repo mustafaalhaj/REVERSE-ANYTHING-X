@@ -14,6 +14,9 @@
 ## 4.1.0 — Multi-engine analysis foundation
 
 - Added local adapters for Ghidra headless, radare2, JADX, Apktool and ILSpy.
+- Added dependency-free PE/ELF/Mach-O header and section metadata reports.
+- Added an optional Ghidra post-script for function, symbol and defined-string CSV evidence.
+- Added radare2 JSON evidence capture when output is parseable.
 - Added staged-copy analysis, SHA-256 identity, duration tracking, structured manifests and per-engine status reports.
 - Unified the APK compatibility command with the staged-copy analysis pipeline.
 - Added CLI timeout validation and clearer doctor output.
