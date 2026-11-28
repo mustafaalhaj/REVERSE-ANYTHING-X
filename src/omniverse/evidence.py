@@ -48,7 +48,7 @@ def _read_csv(path: Path, kind: str, source: str) -> list[dict[str, Any]]:
     return nodes
 
 def _read_radare(path: Path) -> list[dict[str, Any]]:
-    if not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
         return []
     try:
         values = json.loads(path.read_text(encoding="utf-8"))
