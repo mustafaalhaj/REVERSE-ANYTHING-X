@@ -1,22 +1,48 @@
 # REVERSE ANYTHING X — Roadmap
 
 ## Implemented in 4.1.0
+
 - Multi-engine static-analysis adapter framework.
-- Artifact detection for Android APK, .NET PE, native PE, ELF, Mach-O, and web-source candidates.
-- Android adapters for locally installed JADX and Apktool.
-- Native-binary adapters for Ghidra headless analysis and radare2.
-- .NET adapter for ILSpy command-line decompilation, with optional Ghidra cross-inspection.
-- Explicit approval gate, per-tool timeouts, separate output folders, logs, JSON manifest, and Markdown report.
-- Detection tests for ELF, Mach-O, APK, and non-PE inputs.
+- Best-effort detection for APK, AAB, IPA, Java archives, managed/native PE, ELF, Mach-O, native libraries and web-source candidates.
+- Android APK adapters for locally installed JADX and Apktool.
+- Native-binary adapters for Ghidra headless and radare2.
+- Managed .NET adapter for ILSpy, with optional Ghidra cross-inspection.
+- Staged-copy processing, SHA-256 identity, per-tool timeouts, execution duration, logs, JSON manifest and Markdown report.
+- Explicit approval gate and input/workspace path validation.
+- Engine installation guide, report reference, FAQ, and architecture/engine/workflow SVG diagrams.
+- Unit tests for staged-copy preservation, missing engines, unsupported formats and path boundaries.
 
 ## Next milestones — not implemented yet
-- Reliable PE section/RVA parsing and managed-runtime metadata reports.
-- Ghidra export scripts for functions, strings, symbols, imports, decompiler output and call graphs.
-- radare2 JSON parsing into a unified symbol/function database.
-- Android manifest/resource summaries and JADX/Apktool output correlation.
+
+### Analysis depth
+- PE section/RVA parsing with correct RVA-to-file-offset mapping and import/export metadata.
+- ELF program-header, section, dynamic symbol and relocation summaries.
+- Mach-O load-command, architecture-slice and symbol summaries.
+- Android manifest/resource summary and correlation between JADX and Apktool output.
+- Ghidra headless post-scripts to export functions, strings, symbols, imports, decompiler output and call graphs.
+- Structured radare2 JSON parsing into a unified function/symbol database.
+- ILSpy output indexing and metadata correlation.
+
+### Evidence intelligence
 - Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
-- Web bundle and source-map graph extraction.
+- Searchable symbol/string index and cross-reference navigation.
+- Reproducible project database and incremental analysis cache.
+- Evidence provenance, confidence labels and report diffing.
+
+### AI-assisted reconstruction
+- Optional local-model interface with explicit user-controlled provider configuration.
+- Evidence-grounded explanation agent that cites files, functions and tool output.
+- Reconstruction planner with human approval gates and generated acceptance tests.
+- No autonomous modification of target input or execution of unknown binaries.
+
+### User experience
 - Desktop GUI with project browser, evidence graph and report viewer.
-- Optional isolated dynamic-analysis adapters.
+- Exportable HTML/PDF reports.
+- Plugin/adapter SDK and integration tests against pinned tool versions.
+
+### Security
+- Optional isolated worker/container integration for hostile samples.
+- Resource limits and safer subprocess handling.
+- Tool version checks and signed provenance metadata.
 
 Roadmap items are plans, not current features. Each item must be implemented and tested before being advertised as supported.
