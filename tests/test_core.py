@@ -2,7 +2,7 @@ import sqlite3, tempfile, unittest, zipfile
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from omniverse.core import classify, init_workspace, analyze_workspace
+from reverse_anything_x.core import classify, init_workspace, analyze_workspace
 
 class CoreTests(unittest.TestCase):
     def test_android_classification(self):
