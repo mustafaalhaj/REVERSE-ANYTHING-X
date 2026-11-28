@@ -1,5 +1,13 @@
 # REVERSE ANYTHING X — Roadmap
 
+## Implemented in 4.3.0
+
+- Canonical Python package: `reverse_anything_x`.
+- Branded CLI commands: `reverse-anything` and `reverse-anything-x`.
+- Consistent project naming across user guides, specialist skills, setup docs, report references, CI and package metadata.
+- Tests for canonical package imports and CLI entry points.
+- Existing compatibility clutter and duplicate legacy skill/asset files removed from the active project tree.
+
 ## Implemented in 4.2.0
 
 - Multi-engine local static-analysis orchestration for APK, native PE/ELF/Mach-O, and managed .NET artifacts.
@@ -7,14 +15,12 @@
 - Dependency-free ELF header inspection for class, endianness, architecture, entry point and header-table offsets/counts.
 - Thin and universal Mach-O header/architecture inspection with byte-order handling.
 - JSON and Markdown binary metadata reports.
-- Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when the installed Ghidra supports the script.
+- Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when supported.
 - radare2 analysis output retention and best-effort JSON extraction.
 - JADX + Apktool APK workflows and ILSpy managed .NET workflow.
 - Staged-copy analysis with input hashes checked before staging, after staging and after engine completion.
 - Symbolic-link path rejection and bounded-memory subprocess log streaming.
 - Structured manifest, per-engine status, duration, exit code and troubleshooting logs.
-- Engine setup guide, report reference, FAQ, and architecture/engine/workflow SVG diagrams.
-- Unit tests for PE/ELF/Mach-O metadata, malformed headers, staging, missing engines and workspace boundaries.
 
 ## Next milestones — not implemented yet
 
@@ -32,27 +38,17 @@
 - IPA extraction, embedded Mach-O correlation, plist and entitlement evidence.
 - Swift/Objective-C metadata and symbol analysis.
 
-### Evidence intelligence
+### Evidence intelligence and AI
 - Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
-- Searchable symbol/string index and cross-reference navigation.
-- Reproducible project database, incremental analysis cache and report diffing.
-- Evidence provenance, confidence labels and finding-level citations to exact output files/locations.
-
-### AI-assisted reconstruction
-- Optional local-model interface with explicit user-controlled provider configuration.
-- Evidence-grounded explanation agent that cites files, functions and tool output.
+- Searchable symbol/string index, cross-reference navigation and evidence provenance.
+- Optional local-model interface and evidence-grounded explanation agent.
 - Reconstruction planner with human approval gates and generated acceptance tests.
-- No autonomous modification of target input or execution of unknown binaries.
 
-### User experience
+### User experience and security
 - Desktop GUI with project browser, evidence graph and report viewer.
 - Exportable HTML/PDF reports.
-- Plugin/adapter SDK and integration tests against pinned tool versions.
-
-### Security and reliability
+- Plugin/adapter SDK and pinned engine integration tests.
 - Optional isolated worker/container integration for hostile samples.
 - Resource limits, tool version checks and signed provenance metadata.
-- Cross-platform CI including Windows and macOS.
-- Integration tests against pinned Ghidra, JADX, Apktool, radare2 and ILSpy releases.
 
 Roadmap items are plans, not current features. Each item must be implemented and tested before being advertised as supported.
