@@ -139,7 +139,7 @@ def _command_for_batch(executable: str, args: list[str]) -> list[str]:
     if os.name == "nt" and executable.lower().endswith((".bat", ".cmd")):
         # Batch files are interpreted by cmd.exe even when subprocess uses shell=False.
         # Reject untrusted cmd metacharacters rather than risking argument re-interpretation.
-        unsafe = set("&|<>^%!\\r\\n")
+        unsafe = set("&|<>^%!\r\n")
         if any(any(char in value for char in unsafe) for value in [executable, *args]):
             raise ValueError("Batch-wrapper arguments contain cmd.exe metacharacters. Move the workspace/sample to a path without &, |, <, >, ^, %, or !.")
         return [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/v:off", "/c", executable, *args]
