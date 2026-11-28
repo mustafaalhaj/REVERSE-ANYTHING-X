@@ -43,3 +43,12 @@ No. A successful process exit only means the tool returned exit code zero. Revie
 ## Can I analyse software I do not own?
 
 Only where you have permission or another valid legal basis. Do not bypass licensing, DRM, authentication, encryption or access controls.
+
+
+## Is REA required?
+
+No. REA is an optional separately installed companion for targeted native-function investigation and Electron ASAR analysis. Standard Ghidra, radare2, JADX, Apktool, ILSpy and inventory workflows do not require it.
+
+## Does REA send code to a model provider?
+
+It may, depending on the REA configuration and selected provider. Review the provider's data policy before using private or proprietary samples. The core REVERSE ANYTHING X CLI does not configure or control that provider.
