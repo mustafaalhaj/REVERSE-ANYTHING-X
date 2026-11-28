@@ -38,6 +38,8 @@ WORKSPACE/
     └── deep/
         └── sample.apk_<sha256-prefix>/
             ├── input/                  # staged copy passed to engines
+            ├── BINARY_METADATA.md      # native PE/ELF/Mach-O header summary, when applicable
+            ├── binary_metadata.json    # machine-readable native metadata, when applicable
             ├── jadx/                   # when JADX is available
             ├── apktool/                # when Apktool is available
             ├── ghidra-project/         # when Ghidra is available
@@ -61,7 +63,7 @@ Only the folders for the selected artifact family are created. Missing engines a
 - `results`: tool, status, command, output directory, return code, duration and detail.
 - `safety`: workflow assertions about target execution, network access, original modification and staged-copy use.
 
-The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw logs are retained. Ghidra CSV exports are generated only if the bundled post-script runs successfully; radare2 JSON extraction is best-effort and raw stdout is always retained.
+The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw stdout and stderr logs are always retained.
 
 ## 4. Recovery evidence levels
 
