@@ -7,6 +7,8 @@
 - Added a unified provenance-labelled evidence index that links Ghidra call edges and normalises radare2 JSON facts.
 - Added radare2 analysis output retention and best-effort JSON evidence parsing.
 - Hardened subprocess logging by streaming stdout/stderr to files instead of buffering unbounded output in memory.
+- Added Windows batch-wrapper argument guards against cmd.exe metacharacter injection.
+- Added a unified evidence index with provenance-labelled nodes and Ghidra direct-call edges.
 - Added staged-copy hash verification before and after engine processing and rejected symbolic-link path components.
 - Corrected Mach-O endian/magic mapping and repaired escaped binary-signature test fixtures.
 - Added focused tests for binary headers, malformed inputs and report generation.
