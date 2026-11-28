@@ -1,1 +1,2 @@
-__version__ = "4.2.0"
+"""REVERSE ANYTHING X — local-first reverse-engineering toolkit."""
+__version__ = "4.3.0"
