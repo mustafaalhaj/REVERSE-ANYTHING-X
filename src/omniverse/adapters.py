@@ -77,7 +77,7 @@ def is_managed_dotnet_pe(path: Path) -> bool:
         if len(data) < 0x40 or data[:2] != b"MZ":
             return False
         pe = int.from_bytes(data[0x3C:0x40], "little")
-        if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\\0\\0":
+        if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\0\0":
             return False
         optional_size = int.from_bytes(data[pe + 20:pe + 22], "little")
         opt = pe + 24
