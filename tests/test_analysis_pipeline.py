@@ -1,0 +1,73 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from omniverse.adapters import ToolResult, run_deep_analysis
+
+
+class DeepAnalysisPipelineTests(unittest.TestCase):
+    def make_workspace(self, root, filename, data):
+        workspace = Path(root) / "WORKSPACE"
+        input_dir = workspace / "INPUT"
+        input_dir.mkdir(parents=True)
+        target = input_dir / filename
+        target.write_bytes(data)
+        return workspace, target
+
+    def test_analysis_stages_copy_and_preserves_original_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "sample.elf", b"\x7fELF" + b"\x00" * 64)
+            original = target.read_bytes()
+            def fake_run(tool, executable, args, output_dir, timeout):
+                return ToolResult(tool, "success", [executable, *args], str(output_dir), 0, 0.01)
+            with patch("omniverse.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
+                "omniverse.adapters._run", side_effect=fake_run
+            ):
+                report = run_deep_analysis(target, workspace, timeout=30)
+            self.assertEqual(target.read_bytes(), original)
+            staged = Path(report["staged_target"])
+            self.assertTrue(staged.is_file())
+            self.assertEqual(staged.read_bytes(), original)
+            self.assertTrue(report["safety"]["tools_processed_staged_copy"])
+            self.assertEqual([x["status"] for x in report["results"]], ["success", "success"])
+            self.assertTrue((Path(report["analysis_root"]) / "analysis_manifest.json").is_file())
+            self.assertTrue((Path(report["analysis_root"]) / "DEEP_ANALYSIS_REPORT.md").is_file())
+
+    def test_missing_android_tools_are_reported_without_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "sample.apk", b"PK\x03\x04" + b"data")
+            with patch("omniverse.adapters.discover_tool", return_value=None):
+                report = run_deep_analysis(target, workspace)
+            self.assertEqual(report["target_type"], "android")
+            self.assertEqual([x["status"] for x in report["results"]], ["not-found", "not-found"])
+            self.assertTrue(target.exists())
+
+    def test_aab_is_detected_but_not_misreported_as_analysed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "bundle.aab", b"PK\x03\x04")
+            report = run_deep_analysis(target, workspace)
+            self.assertEqual(report["target_type"], "android-bundle")
+            self.assertEqual(report["results"][0]["status"], "not-implemented")
+
+    def test_timeout_must_be_positive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "sample.apk", b"not important")
+            with self.assertRaises(ValueError):
+                run_deep_analysis(target, workspace, timeout=0)
+
+    def test_target_outside_input_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "WORKSPACE"
+            (workspace / "INPUT").mkdir(parents=True)
+            external = Path(tmp) / "outside.apk"
+            external.write_bytes(b"APK")
+            with self.assertRaises(ValueError):
+                run_deep_analysis(external, workspace)
+
+
+if __name__ == "__main__":
+    unittest.main()
