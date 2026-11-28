@@ -14,6 +14,8 @@
   <img alt="Skills" src="https://img.shields.io/badge/AI%20Skills-9-7C3AED">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg">
   <img alt="Status" src="https://img.shields.io/badge/Status-Experimental-orange">
+  <img alt="Release" src="https://img.shields.io/badge/Release-4.2.0-6D5DFB">
+  <img alt="CI" src="https://github.com/mustafaalhaj/omniverse-infinity-x/actions/workflows/tests.yml/badge.svg">
 </p>
 
 **REVERSE ANYTHING X** is a local-first software reverse-engineering toolkit that combines a Python CLI with specialist AI-agent skills. It helps developers inspect software they own or are authorised to analyse, understand application structure, assess what source material can be recovered, and plan a clean reconstruction based on verifiable evidence.
@@ -34,6 +36,7 @@ The project is designed for practical software analysis across Android, iOS/macO
 | iOS/macOS analysis | Specialist skill | Guided inspection of app bundles, plist files, frameworks and symbols |
 | Windows/.NET analysis | Implemented adapter | Detects managed PE candidates and invokes locally installed ILSpy; optional Ghidra cross-inspection |
 | Native binary analysis | Implemented adapters | Built-in PE/ELF/Mach-O header metadata plus local Ghidra headless and radare2 analysis |
+| Unified evidence index | Implemented foundation | Normalises Ghidra CSV and radare2 JSON facts with source-engine provenance; graph edges are not yet inferred |
 | Web application analysis | Specialist skill | Analysis of supplied source files, bundles, source maps and manifests |
 | Project reconstruction planning | Included | Evidence-based plan for a separate, new implementation |
 | Dynamic sandbox / malware lab | Not included | Unknown target files are never executed by the current release |
@@ -120,7 +123,7 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 
 ### Expected analysis deliverables
 
-Depending on the files supplied, the workflow can produce a file inventory, SHA-256 manifest, format/platform notes, SQLite schema summaries, optional APK decompiler output and logs, a recovery-evidence assessment, a list of unknowns, and a reconstruction plan. Not every report is generated for every target: output depends on the detected artifact types and installed tools.
+Depending on the files supplied, the workflow can produce a file inventory, SHA-256 manifest, format/platform notes, SQLite schema summaries, optional APK decompiler output and logs, a recovery-evidence assessment, a provenance-labelled unified evidence index, a list of unknowns, and a reconstruction plan. Not every report is generated for every target: output depends on the detected artifact types and installed tools.
 
 A useful final report should answer five questions: **What was inspected? Which tools actually ran? What evidence was found? What remains unknown? What can be rebuilt responsibly?**
 
