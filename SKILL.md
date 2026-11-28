@@ -1,9 +1,9 @@
 ---
-name: omniverse-infinity-x
-description: Coordinate authorized local-first software inspection, evidence-labelled reverse engineering, source-recovery assessment, database analysis, and approval-gated project reconstruction.
+name: reverse-anything-x
+description: Guide authorized software reverse engineering, static inspection, source-recovery assessment, database analysis, and evidence-based project reconstruction.
 ---
 
-# OMNIVERSE INFINITY X — Master Orchestrator
+# REVERSE ANYTHING X — Master Orchestrator
 
 ## Mission
 Coordinate a rigorous, local-first analysis of user-supplied software. Identify the platform, preserve the original evidence, choose the correct specialist skill, use available tools only after checking them, and report exactly what was recovered, decompiled, inferred, or newly reconstructed.
@@ -18,7 +18,7 @@ The repository and analysis workspace are separate. By default, the workspace is
 
 ## Workflow
 1. Confirm the user's authority to inspect the supplied files and identify the target folder.
-2. Run `omniverse doctor` and `omniverse analyze` first. The inventory is read-only and does not execute target programs.
+2. Run `reverse-anything doctor` and `reverse-anything analyze` first. The inventory is read-only and does not execute target programs.
 3. Select the most specific skill in `skills/` based on file evidence.
 4. Check tool availability. Never assume a tool is installed or claim an operation ran without a real result.
 5. Use static inspection first. Android APK decompilation requires the explicit `--approve-decompile` flag. Do not silently run decompilers, installers, target files, or network calls.
@@ -38,3 +38,5 @@ The repository and analysis workspace are separate. By default, the workspace is
 
 ## First invocation
 State which files were found, confirm INPUT will remain unchanged, run the local inventory, identify the available specialist skills, and produce an evidence-based plan. Ask for approval before sensitive data export, dynamic execution, external access, tool installation or reconstruction edits.
+
+The previous `omniverse` command and `omniverse` Python import package remain available for compatibility.
