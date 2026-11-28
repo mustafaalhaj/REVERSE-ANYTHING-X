@@ -4,11 +4,7 @@ The CLI creates evidence records to make each analysis reproducible. A report re
 
 ## 1. Inventory reports
 
-Run:
-
-```bash
-reverse-anything analyze
-```
+Run `reverse-anything analyze`.
 
 | File | Meaning |
 |---|---|
