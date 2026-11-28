@@ -282,6 +282,10 @@ The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the in
   <img src="docs/assets/deep-analysis-flow.svg" alt="Approved deep-analysis workflow" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/assets/evidence-graph.svg" alt="Unified evidence graph with Ghidra direct-call edges and radare2 facts" width="100%">
+</p>
+
 See the [Engine Setup Guide](docs/ENGINE_SETUP.md) for official installation sources and PATH configuration, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
 
 ## Evidence and recovery levels
