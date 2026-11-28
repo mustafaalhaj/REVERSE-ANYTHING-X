@@ -33,6 +33,8 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             self.assertTrue(staged.is_file())
             self.assertEqual(staged.read_bytes(), original)
             self.assertTrue(report["safety"]["tools_processed_staged_copy"])
+            self.assertTrue(report["safety"]["input_unchanged"])
+            self.assertFalse(report["safety"]["input_modified"])
             self.assertEqual([x["status"] for x in report["results"]], ["success", "success"])
             self.assertTrue((Path(report["analysis_root"]) / "analysis_manifest.json").is_file())
             self.assertTrue((Path(report["analysis_root"]) / "DEEP_ANALYSIS_REPORT.md").is_file())
