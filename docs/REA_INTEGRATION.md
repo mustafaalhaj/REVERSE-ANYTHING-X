@@ -4,6 +4,10 @@ REVERSE ANYTHING X can work alongside **REA (Reverse Engineer Anything)**, an in
 
 This is an optional companion integration. REA is not bundled, copied or silently installed by this project.
 
+<p align="center">
+  <img src="assets/rea-integration.svg" alt="REVERSE ANYTHING X and REA complementary analysis layers" width="100%">
+</p>
+
 ## 1. Prepare Node.js
 
 REA's current setup guide requires a supported Node.js release (22.23.4+, 24.22.1+ or 26.12.1+) and npm. Check the current requirements in the official [REA setup guide](https://rea.tools/get-started/).
