@@ -33,7 +33,7 @@ The project is designed for practical software analysis across Android, iOS/macO
 | Android APK static decompilation | Implemented adapter | Runs locally installed JADX and/or Apktool after explicit approval |
 | iOS/macOS analysis | Specialist skill | Guided inspection of app bundles, plist files, frameworks and symbols |
 | Windows/.NET analysis | Implemented adapter | Detects managed PE candidates and invokes locally installed ILSpy; optional Ghidra cross-inspection |
-| Native binary analysis | Implemented adapters | Invokes locally installed Ghidra headless and radare2 for native PE, ELF, Mach-O and library candidates |
+| Native binary analysis | Implemented adapters | Built-in PE/ELF/Mach-O header metadata plus local Ghidra headless and radare2 analysis |
 | Web application analysis | Specialist skill | Analysis of supplied source files, bundles, source maps and manifests |
 | Project reconstruction planning | Included | Evidence-based plan for a separate, new implementation |
 | Dynamic sandbox / malware lab | Not included | Unknown target files are never executed by the current release |
@@ -114,7 +114,7 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 - **Android:** APK inventory and an optional approved static decompilation route using JADX and/or Apktool. The adapter currently accepts APK files; AAB processing is not implemented.
 - **Apple platforms:** the iOS/macOS specialist skill guides examination of supplied IPA or app-bundle contents, property lists, frameworks, and symbols. Automated IPA decompilation is not currently included.
 - **Windows and .NET:** the adapter performs a best-effort managed PE check and can invoke locally installed ILSpy for project-style decompilation; Ghidra is available as an optional cross-inspection engine.
-- **Native executables:** the adapter can create a Ghidra headless project and run radare2 analysis when those tools are installed locally. It records command output and status; detailed cross-engine graph correlation is still planned.
+- **Native executables:** the adapter writes dependency-free PE/ELF/Mach-O header reports, can create a Ghidra headless project with a post-script exporting functions, symbols and strings, and can retain radare2 JSON evidence when the engine is installed. Cross-engine graph correlation is still planned.
 - **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. It does not crawl a live website or contact remote services.
 - **Databases:** the CLI can inspect SQLite schema in read-only mode. It does not dump application records, passwords, tokens, or personal data.
 
@@ -265,7 +265,7 @@ reverse-anything deep-analyze --file sample.exe --approve
 reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
 ```
 
-The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the input SHA-256 is checked before staging, after staging and after analysis. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including a staged input copy, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. Native formats also receive `BINARY_METADATA.md` and `binary_metadata.json`. When Ghidra is installed, the bundled `RaxExport.java` post-script attempts to export function, symbol and string CSV evidence. The `android-decompile` command remains as a compatibility alias to the same staged-copy pipeline.
+The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the input SHA-256 is checked before staging, after staging and after analysis. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including a staged input copy, `BINARY_METADATA.md` and `binary_metadata.json` for supported native binaries, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. Ghidra's optional post-script writes `functions.csv`, `symbols.csv` and `strings.csv` under `ghidra-evidence/`. Native formats also receive `BINARY_METADATA.md` and `binary_metadata.json`. When Ghidra is installed, the bundled `RaxExport.java` post-script attempts to export function, symbol and string CSV evidence. The `android-decompile` command remains as a compatibility alias to the same staged-copy pipeline.
 
 **Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. Dedicated AAB/IPA automation, Java archive bytecode indexing, dynamic debugging, cross-engine call-graph fusion and an AI reasoning agent are not yet implemented. Binary metadata parsing is a lightweight header summary, not a substitute for specialist disassembly.
 
