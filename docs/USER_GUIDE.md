@@ -1,8 +1,8 @@
-# Complete User Guide
+# REVERSE ANYTHING X — User Guide
 
 ## 1. Install
 
-### Windows 11
+### Windows 10 / 11
 
 ```powershell
 py -3 --version
@@ -10,15 +10,15 @@ py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e .
-omniverse init-workspace
-omniverse doctor
+reverse-anything init-workspace
+reverse-anything doctor
 ```
 
 If PowerShell blocks activation, use the virtual environment executable directly:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\omniverse.exe init-workspace
+.\.venv\Scripts\reverse-anything.exe init-workspace
 ```
 
 ### macOS / Linux
@@ -27,8 +27,8 @@ If PowerShell blocks activation, use the virtual environment executable directly
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-omniverse init-workspace
-omniverse doctor
+reverse-anything init-workspace
+reverse-anything doctor
 ```
 
 ## 2. Add a target
@@ -38,7 +38,7 @@ Copy—not move—the authorised target into the sibling `WORKSPACE/INPUT` folde
 ## 3. Run the static inventory
 
 ```bash
-omniverse analyze
+reverse-anything analyze
 ```
 
 This produces:
@@ -54,9 +54,9 @@ This produces:
 
 Inventory is not decompilation. It does not launch executables, extract archive contents, or modify INPUT.
 
-## 4. Use the specialist skills
+## 4. Use the specialist AI skills
 
-Import or reference the skills directory using your AI assistant's supported skill mechanism. Read the root `SKILL.md` and the relevant specialist skill. Example user prompts:
+Import or reference the skills directory using your AI assistant's supported skill mechanism. Read the root `SKILL.md` and the relevant specialist skill.
 
 ### Android
 
@@ -90,10 +90,10 @@ Read SKILL.md and skills/database-recovery/SKILL.md. Inspect SQLite schema only.
 
 ## 5. Optional APK decompilation
 
-Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `omniverse doctor` detects them. Then explicitly approve the static decompilation:
+Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `reverse-anything doctor` detects them. Then explicitly approve the static decompilation:
 
 ```powershell
-omniverse android-decompile --file sample.apk --approve-decompile
+reverse-anything android-decompile --file sample.apk --approve-decompile
 ```
 
 Both tools may run if available. Each gets a separate output directory and logs. A non-zero exit code must be investigated. The target APK is not executed. The command only supports APK files in this release.
@@ -119,18 +119,19 @@ python -m unittest discover -s tests -v
 python -m compileall -q src
 ```
 
-## Troubleshooting
+## 8. Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| `omniverse` not recognised | Activate `.venv`; or run `.venv\\Scripts\\omniverse.exe` on Windows |
+| `reverse-anything` not recognised | Activate `.venv`; or run `.venv\\Scripts\\reverse-anything.exe` on Windows |
+| `omniverse` command appears in an older script | The old command remains as a compatibility alias |
 | `doctor` says JADX missing | Install JADX separately and ensure its executable is on PATH |
 | APK decompile says no tool found | Check PATH and terminal restart; inspect `doctor` output |
 | SQLite file not recognised | Confirm it is an actual SQLite database beginning with `SQLite format 3` |
-| Workspace created in the wrong place | Run `omniverse init-workspace --path C:\\desired\\path\\WORKSPACE` and use `--workspace` on analysis commands |
+| Workspace created in the wrong place | Run `reverse-anything init-workspace --path C:\\desired\\path\\WORKSPACE` and use `--workspace` on analysis commands |
 | Decompiler output differs from original | Expected; decompilation is approximate and can lose names, comments, formatting and project structure |
 
-## 8. Privacy checklist
+## 9. Privacy checklist
 
 - Do not place API keys, keystores, passwords, customer databases, or unrelated personal data in INPUT.
 - Do not commit WORKSPACE contents to GitHub.
