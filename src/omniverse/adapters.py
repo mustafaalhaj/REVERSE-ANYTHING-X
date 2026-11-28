@@ -208,11 +208,19 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
         raise ValueError("timeout must be between 1 and 86400 seconds")
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
-    target = target.expanduser().resolve()
+    candidate = Path(os.path.abspath(target.expanduser()))
+    try:
+        relative = candidate.relative_to(input_root)
+    except ValueError as exc:
+        raise ValueError("Target must be inside WORKSPACE/INPUT.") from exc
+    cursor = input_root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError("Symbolic links are not accepted as analysis targets.")
+    target = candidate.resolve()
     if not target.is_file() or input_root not in target.parents:
         raise ValueError("Target must be an existing file inside WORKSPACE/INPUT.")
-    if target.is_symlink():
-        raise ValueError("Symbolic-link targets are not accepted.")
 
     before = sha256_file(target)
     kind = detect_target(target)
