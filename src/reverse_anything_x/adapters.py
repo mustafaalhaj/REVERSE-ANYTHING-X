@@ -377,6 +377,7 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
     (root / "REA_HANDOFF.md").write_text("\n".join(handoff_lines) + "\n", encoding="utf-8")
 
     evidence_index = build_evidence_index(root)
+    rea_attempted = any(item.tool == "rea" and item.status != "not-found" for item in results)
     after = sha256_file(target)
     if after != before:
         raise RuntimeError("Original INPUT hash changed during analysis; inspect the workspace before continuing.")
@@ -388,9 +389,11 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
                           "json": str(root / "evidence_index.json"), "markdown": str(root / "EVIDENCE_INDEX.md")},
         "results": [asdict(item) for item in results],
         "safety": {
-            "target_executed": False, "network_access": False, "input_modified": False, "input_unchanged": after == before,
+            "target_executed": False, "cli_network_access": False, "third_party_network_access": "not-controlled",
+            "rea_provider_network_access": "possible" if rea_attempted else "not-invoked",
+            "input_modified": False, "input_unchanged": after == before,
             "tools_processed_staged_copy": True,
-            "note": "The staged-copy workflow is not a sandbox. External parsers process untrusted input; use an isolated machine for suspicious samples.",
+            "note": "The staged-copy workflow is not a sandbox. External parsers process untrusted input; optional REA may contact its configured model provider. Use an isolated machine for suspicious samples and review provider data policies.",
         },
     }
     (root / "analysis_manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
