@@ -9,7 +9,7 @@
 - JSON and Markdown binary metadata reports.
 - Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when the installed Ghidra supports the script.
 - radare2 analysis output retention and best-effort JSON extraction.
-- Unified provenance-labelled evidence index that normalises Ghidra CSV and radare2 JSON facts into searchable JSON/Markdown node records (cross-reference edges are not yet inferred).
+- Unified provenance-labelled evidence index that normalises Ghidra CSV and radare2 JSON facts into JSON/Markdown node records, including direct Ghidra call edges when exported.
 - JADX + Apktool APK workflows and ILSpy managed .NET workflow.
 - Staged-copy analysis with input hashes checked before staging, after staging and after engine completion.
 - Symbolic-link path rejection and bounded-memory subprocess log streaming.
@@ -23,7 +23,7 @@
 - PE RVA-to-file-offset mapping, imports, exports, resources, relocations and Authenticode metadata.
 - ELF program-header/section-table traversal, dynamic symbols, relocations, notes and build IDs.
 - Mach-O load-command parsing, fat-slice inspection, symbols, dylibs and code-signing metadata.
-- Ghidra decompiler output, references, call graphs and cross-reference export through version-tested scripts.
+- Ghidra decompiler output, richer reference types, call-site validation and version-tested script integration.
 - Robust radare2 structured command orchestration with schema-aware output validation.
 - ILSpy decompilation output indexing and metadata correlation.
 
@@ -37,7 +37,7 @@
 - Cross-engine evidence graph linking files, functions, classes, strings, resources and dependencies.
 - Searchable symbol/string index and cross-reference navigation.
 - Reproducible project database, incremental analysis cache and report diffing.
-- Cross-reference edges, call-graph fusion, evidence confidence scoring and finding-level citations to exact output locations.
+- Cross-engine call-graph fusion, data-flow edges, evidence confidence scoring and finding-level citations to exact output locations.
 
 ### AI-assisted reconstruction
 - Optional local-model interface with explicit user-controlled provider configuration.
