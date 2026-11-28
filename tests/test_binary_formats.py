@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from omniverse.adapters import is_managed_dotnet_pe
 from omniverse.binary_formats import FormatError, inspect_binary, parse_elf, parse_macho, parse_pe, write_binary_report
 
 
@@ -60,6 +61,19 @@ class BinaryFormatTests(unittest.TestCase):
         self.assertEqual(result["bits"], 64)
         self.assertEqual(result["image_base"], 0x140000000)
         self.assertEqual(result["sections"][0]["name"], ".text")
+
+    def test_managed_pe_cli_directory_detection(self):
+        data = bytearray(make_pe())
+        optional = 0x84 + 24
+        data[optional + 108:optional + 112] = (16).to_bytes(4, "little")
+        cli = optional + 112 + 14 * 8
+        data[cli:cli + 4] = (0x2000).to_bytes(4, "little")
+        data[cli + 4:cli + 8] = (72).to_bytes(4, "little")
+        self.assertTrue(parse_pe(bytes(data))["managed_cli_header_present"])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "managed.dll"
+            target.write_bytes(data)
+            self.assertTrue(is_managed_dotnet_pe(target))
 
     def test_elf_header(self):
         result = parse_elf(make_elf())
