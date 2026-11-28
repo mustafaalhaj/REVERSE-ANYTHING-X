@@ -29,8 +29,8 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             original = target.read_bytes()
             def fake_run(tool, executable, args, output_dir, timeout):
                 return ToolResult(tool, "success", [executable, *args], str(output_dir), 0, 0.01)
-            with patch("omniverse.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
-                "omniverse.adapters._run", side_effect=fake_run
+            with patch("reverse_anything_x.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
+                "reverse_anything_x.adapters._run", side_effect=fake_run
             ):
                 report = run_deep_analysis(target, workspace, timeout=30)
             self.assertEqual(target.read_bytes(), original)
@@ -47,7 +47,7 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
     def test_missing_android_tools_are_reported_without_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, target = self.make_workspace(tmp, "sample.apk", b"PK\x03\x04" + b"data")
-            with patch("omniverse.adapters.discover_tool", return_value=None):
+            with patch("reverse_anything_x.adapters.discover_tool", return_value=None):
                 report = run_deep_analysis(target, workspace)
             self.assertEqual(report["target_type"], "android")
             self.assertEqual([x["status"] for x in report["results"]], ["not-found", "not-found"])
