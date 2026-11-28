@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from omniverse.adapters import detect_target, is_managed_dotnet_pe
+from reverse_anything_x.adapters import detect_target, is_managed_dotnet_pe
 
 
 class AdapterDetectionTests(unittest.TestCase):
