@@ -28,7 +28,7 @@ reverse-anything init-workspace
 reverse-anything doctor
 ```
 
-The canonical Python package is `reverse_anything_x`. The installed commands are `reverse-anything` and `reverse-anything-x`.
+Canonical Python package: `reverse_anything_x`. Installed commands: `reverse-anything` and `reverse-anything-x`.
 
 ## 2. Add a target
 
@@ -40,7 +40,7 @@ Copy—not move—an authorised target into the sibling `WORKSPACE/INPUT` folder
 reverse-anything analyze
 ```
 
-This produces an executive summary, CSV inventory, format/platform report, JSON summary, optional SQLite schema reports, ZIP-compatible container listings, and SHA-256 logs. Inventory does not launch executables, extract archive contents, or modify INPUT.
+This produces an executive summary, CSV inventory, format/platform report, JSON summary, optional SQLite schema reports, ZIP-compatible container listings and SHA-256 logs. Inventory does not launch executables, extract archive contents, or modify INPUT.
 
 ## 4. Check available engines
 
