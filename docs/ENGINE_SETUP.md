@@ -117,3 +117,31 @@ Only run the command matching your file. The adapter rejects symbolic-link path 
 ## 8. Security and privacy
 
 The approval flag means you authorise local static-analysis tools to parse the staged sample. It does not make the toolchain a sandbox. A parser or decompiler can contain vulnerabilities and may process hostile input. Use a disposable, isolated analysis machine for suspicious samples; do not run the target application. Do not analyse software you are not authorised to inspect, and do not upload private samples or generated reports to public repositories.
+
+
+## 9. Optional REA companion
+
+REA is a separate, optional CLI/MCP agent. It is not bundled with REVERSE ANYTHING X. Install it separately according to its official project instructions and ensure the `rea` command is on PATH. The CLI also checks for Node.js and npm for JavaScript/Electron workflows.
+
+```powershell
+reverse-anything doctor
+rea --help
+node --version
+npm --version
+```
+
+For a native binary, select a function name or address from Ghidra/radare2 evidence:
+
+```powershell
+reverse-anything deep-analyze --file sample.exe --approve --rea-function main --rea-provider ghidra
+```
+
+Provider choices exposed by the CLI are `ghidra`, `hopper`, and `ida`; the selected provider must already be configured for REA.
+
+For an Electron ASAR archive:
+
+```powershell
+reverse-anything deep-analyze --file application.asar --approve
+```
+
+The adapter records REA execution output and an `REA_HANDOFF.md`. REA may send code snippets or analysis context to its configured model provider. Review that provider's policy before using private or proprietary samples. The core CLI does not make network requests, but third-party network access is not controlled by the orchestrator.
