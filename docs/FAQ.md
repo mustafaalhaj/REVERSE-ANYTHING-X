@@ -30,7 +30,7 @@ The artifact family was identified, but an automated adapter for it is not part 
 
 ## Does the unified evidence index build a complete call graph?
 
-Not yet. It merges exported Ghidra CSV and radare2 JSON facts into a provenance-labelled index. It does not currently infer cross-references or call-graph edges, and each record must be validated in the original engine output.
+It exports direct call references from Ghidra when available and links them between indexed function nodes. It is not a complete call graph: unresolved/external calls, indirect calls, data-flow relationships and cross-engine edge fusion may be missing. Each record must be validated in the original engine output.
 
 ## What does native binary metadata include?
 
