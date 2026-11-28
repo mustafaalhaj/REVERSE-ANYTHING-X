@@ -69,7 +69,7 @@ The index is intentionally conservative:
 - `binary_metadata`: best-effort PE/ELF/Mach-O header summary; not full disassembly.
 - `evidence_index`: node/edge totals and paths to the unified index.
 - `results`: tool, status, command, output directory, return code, duration and detail.
-- `safety`: assertions about target execution, network access, original modification and staged-copy use.
+- `safety`: target execution, CLI network access, third-party network control, optional REA provider exposure, original modification and staged-copy use.
 
 Review each engine's logs and generated project. A zero exit code means the process completed; it does not prove that every function or resource was recovered.
 
