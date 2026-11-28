@@ -2,7 +2,7 @@
 
 ![REVERSE ANYTHING X architecture](assets/architecture.svg)
 
-This guide explains installation, workspace setup, engine configuration, static analysis, report interpretation and safe reconstruction. For individual engine prerequisites, see [Engine Setup](ENGINE_SETUP.md); for report fields, see [Analysis Reports](ANALYSIS_REPORTS.md); for common questions, see [FAQ](FAQ.md).
+This guide covers installation, workspace setup, engine configuration, static analysis, report interpretation and safe reconstruction.
 
 ## 1. Install
 
@@ -18,13 +18,6 @@ reverse-anything init-workspace
 reverse-anything doctor
 ```
 
-If PowerShell blocks activation, use the virtual environment executable directly:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\reverse-anything.exe init-workspace
-```
-
 ### macOS / Linux
 
 ```bash
@@ -35,9 +28,11 @@ reverse-anything init-workspace
 reverse-anything doctor
 ```
 
+The canonical Python package is `reverse_anything_x`. The installed commands are `reverse-anything` and `reverse-anything-x`.
+
 ## 2. Add a target
 
-Copy—not move—the authorised target into the sibling `WORKSPACE/INPUT` folder. Examples include an APK, IPA, EXE, DLL, ZIP export, website source folder, or an SQLite database supplied by its owner. Keep the original in a safe location.
+Copy—not move—an authorised target into the sibling `WORKSPACE/INPUT` folder. Keep the original in a safe location.
 
 ## 3. Run the static inventory
 
@@ -45,61 +40,19 @@ Copy—not move—the authorised target into the sibling `WORKSPACE/INPUT` folde
 reverse-anything analyze
 ```
 
-This produces:
+This produces an executive summary, CSV inventory, format/platform report, JSON summary, optional SQLite schema reports, ZIP-compatible container listings, and SHA-256 logs. Inventory does not launch executables, extract archive contents, or modify INPUT.
 
-- `ANALYSIS/00_EXECUTIVE_SUMMARY.md`
-- `ANALYSIS/01_INPUT_INVENTORY.csv`
-- `ANALYSIS/02_FORMAT_AND_PLATFORM_REPORT.md`
-- `ANALYSIS/sqlite_*_schema.md` for each readable SQLite database
-- `ANALYSIS/container_*.md` for ZIP-compatible containers
-- `LOGS/input_hashes.csv`
+## 4. Check available engines
 
-Inventory is not decompilation. It does not launch executables, extract archive contents, or modify INPUT.
-
-## 4. Use the specialist AI skills
-
-Import or reference the skills directory using your AI assistant's supported skill mechanism. Read the root `SKILL.md` and the relevant specialist skill.
-
-### Android
-
-```text
-Read SKILL.md and skills/android-recovery/SKILL.md. Review the inventory for the APK in WORKSPACE/INPUT. Tell me which tools are missing and what static analysis you can safely perform. Do not decompile until I approve.
+```bash
+reverse-anything doctor
 ```
 
-### iOS / macOS
-
-```text
-Read SKILL.md and skills/ios-macos-analysis/SKILL.md. Inspect the IPA/app bundle metadata and resources in WORKSPACE/INPUT. Label all conclusions by evidence tier. Do not bypass protections or execute the app.
-```
-
-### Windows / .NET
-
-```text
-Read SKILL.md and skills/windows-dotnet-analysis/SKILL.md. Determine whether the supplied PE is managed .NET or native, inspect metadata and available symbols, and recommend the appropriate static analysis route. Do not run the binary.
-```
-
-### Web
-
-```text
-Read SKILL.md and skills/web-application-analysis/SKILL.md. Map the supplied frontend files, manifests, bundles, source maps, assets and routes. Do not access external endpoints.
-```
-
-### Databases
-
-```text
-Read SKILL.md and skills/database-recovery/SKILL.md. Inspect SQLite schema only. Do not export row values, credentials or personal data.
-```
+Install only the engines needed for the artifact, using the official instructions in [Engine Setup](ENGINE_SETUP.md). REVERSE ANYTHING X does not silently download or install third-party executables.
 
 ## 5. Multi-engine static analysis
 
 ![Approved static analysis workflow](assets/deep-analysis-flow.svg)
-
-
-Read the [Engine Setup Guide](ENGINE_SETUP.md) and install only the engines you need. Check detection first:
-
-```powershell
-reverse-anything doctor
-```
 
 After reviewing the inventory and confirming authorisation, run the matching adapter against a staged copy:
 
@@ -114,56 +67,38 @@ reverse-anything deep-analyze --file sample.exe --approve
 reverse-anything deep-analyze --file managed.dll --approve
 ```
 
-Use `--timeout 3600` for a longer per-engine timeout when appropriate. Outputs are placed in a hash-qualified folder under `ANALYSIS/deep/`. The adapter records missing tools and unsupported formats rather than pretending the analysis succeeded. See [Analysis Reports](ANALYSIS_REPORTS.md) for the output map.
+Use `--timeout 3600` for a longer per-engine timeout when appropriate. Outputs are placed in a hash-qualified folder under `ANALYSIS/deep/`. Missing engines and unsupported formats are recorded honestly. The adapter rejects symbolic-link targets and checks the original SHA-256 before staging, after staging and after engine completion. Staging is not a sandbox.
 
-## 6. Optional APK decompilation
+## 6. Platform coverage
 
-Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `reverse-anything doctor` detects them. Then explicitly approve the static decompilation:
+| Artifact | Integrated engines | Limits |
+|---|---|---|
+| Android APK | JADX and Apktool | AAB processing is not implemented |
+| Native PE / ELF / Mach-O | Built-in header parser, Ghidra headless and radare2 | Header metadata is not full disassembly |
+| Managed .NET PE | ILSpy and optional Ghidra | Decompiled C# is not original source |
+| IPA / Apple app | Inventory and specialist guidance | Dedicated automated IPA decompilation is not implemented |
+| Java archives | Format detection | Dedicated bytecode indexing is planned |
+| Web source/bundles | Inventory and specialist guidance | No live website crawling or dependency graph extraction |
 
-```powershell
-reverse-anything android-decompile --file sample.apk --approve-decompile
-```
+## 7. Use the specialist skills
 
-Both tools may run if available. Each gets a separate output directory and logs. A non-zero exit code must be investigated. The target APK is not executed. The command only supports APK files in this release.
+Read the root `SKILL.md`, then load the relevant specialist skill from `skills/`: Android, iOS/macOS, Windows/.NET, native binaries, web applications, databases, or reconstruction.
 
-## 7. Rebuild into a separate project
+## 8. Rebuild into a separate project
 
-Do not start reconstruction until the reports have been reviewed. Ask the AI assistant to prepare:
+Review all reports first. Prepare a feature inventory, architecture/dependency map, data model, API contract, unknowns, acceptance criteria and test matrix. Obtain explicit approval before writing into `WORKSPACE/REBUILT_PROJECT`. Newly written code is Tier D, not recovered original source.
 
-- Feature and screen inventory
-- Architecture and dependency map
-- Database schema and data-flow map, where evidence exists
-- Known API contracts and missing backend components
-- Proposed target technology and rationale
-- Acceptance criteria and platform test matrix
-- Explicit gaps between evidence and assumptions
-
-After reviewing the plan, approve writing only into `WORKSPACE/REBUILT_PROJECT`. Never merge decompiled third-party code or assets without proper rights. Newly written code is Tier D, not recovered source.
-
-## 8. Run tests
+## 9. Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 python -m compileall -q src
 ```
 
-## 9. Troubleshooting
-
-| Problem | What to check |
-|---|---|
-| `reverse-anything` not recognised | Activate `.venv`; or run `.venv\\Scripts\\reverse-anything.exe` on Windows |
-| `omniverse` command appears in an older script | The old command remains as a compatibility alias |
-| `doctor` says JADX missing | Install JADX separately and ensure its executable is on PATH |
-| APK decompile says no tool found | Check PATH and terminal restart; inspect `doctor` output |
-| SQLite file not recognised | Confirm it is an actual SQLite database beginning with `SQLite format 3` |
-| Workspace created in the wrong place | Run `reverse-anything init-workspace --path C:\\desired\\path\\WORKSPACE` and use `--workspace` on analysis commands |
-| Decompiler output differs from original | Expected; decompilation is approximate and can lose names, comments, formatting and project structure |
-
-## 10. Privacy checklist
-
-Staging a sample is a non-destructive workflow safeguard, not a sandbox. External parsers still process untrusted data; use an isolated machine for suspicious samples.
+## 10. Privacy and security
 
 - Do not place API keys, keystores, passwords, customer databases, or unrelated personal data in INPUT.
 - Do not commit WORKSPACE contents to GitHub.
 - Review every generated report before sharing it.
-- Keep the original input immutable and preserve its hash manifest.
+- External parsers process untrusted files; use an isolated machine for suspicious samples.
+- Do not bypass DRM, licensing, authentication, encryption, signing or access controls.
