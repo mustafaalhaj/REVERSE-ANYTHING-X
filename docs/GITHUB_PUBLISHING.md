@@ -1,51 +1,33 @@
-# Publishing REVERSE ANYTHING X to GitHub
+# Publishing REVERSE ANYTHING X
 
-## Suggested repository metadata
+## Canonical project identity
 
-- **Repository name:** `reverse-anything-x`
-- **Description:** `Local-first software reverse-engineering toolkit for authorized analysis, static inspection, decompilation, source-recovery assessment, and evidence-driven reconstruction.`
-- **Topics:** `reverse-engineering`, `reverse-engineering-tools`, `software-analysis`, `static-analysis`, `decompilation`, `source-recovery`, `software-reconstruction`, `android-apk`, `apk-analysis`, `binary-analysis`, `dotnet`, `ios-analysis`, `sqlite`, `web-analysis`, `ai-agent`, `agent-skills`, `python`, `local-first`
-- **Visibility:** choose Public only after reviewing all contents and confirming you have rights to publish them.
+- **Project name:** REVERSE ANYTHING X
+- **Recommended repository name:** `reverse-anything-x`
+- **Description:** `Local-first multi-engine toolkit for authorised static analysis, decompilation workflows, source-recovery assessment, and evidence-driven reconstruction.`
+- **Topics:** see [KEYWORDS_AND_DISCOVERY.md](KEYWORDS_AND_DISCOVERY.md).
 
-## Rename an existing repository
+## Repository URL and metadata
 
-If this project is already hosted as `omniverse-infinity-x`, open the repository on GitHub and go to **Settings → General → Repository name**. Change it to `reverse-anything-x` and save. GitHub normally redirects the old repository URL, but update local Git remotes so future pushes use the new URL:
+The current GitHub repository is still hosted at `mustafaalhaj/omniverse-infinity-x`. The source identity is being standardised on REVERSE ANYTHING X, but the connected GitHub interface does not expose the repository-settings rename operation. To make the GitHub URL match the project name, an owner/admin must open **Settings → General → Repository name**, set it to `reverse-anything-x`, and save.
+
+After the rename, update the local remote:
 
 ```powershell
 git remote set-url origin https://github.com/mustafaalhaj/reverse-anything-x.git
 git remote -v
 ```
 
-The Python import package remains `omniverse` for backward compatibility; the installed CLI command is now `reverse-anything`.
+Set the repository description and topics from the values above. Review public visibility and licence before release.
 
-## Update the GitHub description and topics
-
-On the repository page, choose **Edit repository details** (or Settings → General) and set the description shown above. Add the suggested topics in the repository's About section. GitHub topics are separate from keywords in `pyproject.toml` and the README; both help describe the project, but only GitHub topics appear as repository tags.
-
-## Push from Windows PowerShell
-
-Open PowerShell in the local `reverse-anything-x` folder:
+## Publish from Windows PowerShell
 
 ```powershell
 git status
 git add .
 git diff --cached --stat
-git commit -m "Rebrand as REVERSE ANYTHING X"
+git commit -m "Release REVERSE ANYTHING X"
 git push
 ```
 
-If the local remote is not configured:
-
-```powershell
-git remote add origin https://github.com/mustafaalhaj/reverse-anything-x.git
-git push -u origin main
-```
-
-## Before publishing
-
-- Confirm `git status` does not list target binaries or private files.
-- Never commit `WORKSPACE`, APK/IPA/EXE files, generated decompiler outputs, customer databases or secrets.
-- Review the LICENSE and ensure you have rights to publish every file.
-- Run `python -m unittest discover -s tests -v` before pushing.
-- After pushing, confirm the README renders and the images under `docs/assets/` load.
-- Add a release tag only after testing the published version.
+Before publishing, ensure no WORKSPACE files, APK/AAB/IPA/EXE/DLL samples, databases, decompiler outputs, secrets or personal data are staged. Run the test suite and verify that SVG images render.
