@@ -21,7 +21,7 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
     def test_analysis_stages_copy_and_preserves_original_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
             elf = bytearray(64)
-            elf[:7] = b"\\x7fELF\\x02\\x01\\x01"
+            elf[:7] = b"\x7fELF\x02\x01\x01"
             elf[16:18] = (2).to_bytes(2, "little")
             elf[18:20] = (62).to_bytes(2, "little")
             elf[54:56] = (56).to_bytes(2, "little")
