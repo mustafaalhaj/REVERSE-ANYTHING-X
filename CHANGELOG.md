@@ -3,7 +3,8 @@
 ## 4.2.0 — Binary metadata and evidence exports
 
 - Added dependency-free PE, ELF, thin Mach-O and universal Mach-O header inspection with JSON and Markdown reports.
-- Added a bundled Ghidra post-script to export function, symbol and string evidence as CSV.
+- Added a bundled Ghidra post-script to export function, symbol, string and direct-call evidence as CSV.
+- Added a unified provenance-labelled evidence index that links Ghidra call edges and normalises radare2 JSON facts.
 - Added radare2 analysis output retention and best-effort JSON evidence parsing.
 - Added a unified evidence index that merges Ghidra CSV and radare2 JSON facts with source-engine provenance; graph edges remain unimplemented.
 - Hardened subprocess logging by streaming stdout/stderr to files instead of buffering unbounded output in memory.
