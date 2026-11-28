@@ -14,7 +14,7 @@
   <img alt="Skills" src="https://img.shields.io/badge/AI%20Skills-9-7C3AED">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg">
   <img alt="Status" src="https://img.shields.io/badge/Status-Experimental-orange">
-  <img alt="Release" src="https://img.shields.io/badge/Release-4.2.0-6D5DFB">
+  <img alt="Release" src="https://img.shields.io/badge/Release-4.3.0-6D5DFB">
   <img alt="CI" src="https://github.com/mustafaalhaj/omniverse-infinity-x/actions/workflows/tests.yml/badge.svg">
 </p>
 
@@ -118,7 +118,7 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 - **Android:** APK inventory and an optional approved static decompilation route using JADX and/or Apktool. The adapter currently accepts APK files; AAB processing is not implemented.
 - **Apple platforms:** the iOS/macOS specialist skill guides examination of supplied IPA or app-bundle contents, property lists, frameworks, and symbols. Automated IPA decompilation is not currently included.
 - **Windows and .NET:** the adapter performs a best-effort managed PE check and can invoke locally installed ILSpy for project-style decompilation; Ghidra is available as an optional cross-inspection engine.
-- **Native executables:** the adapter writes dependency-free PE/ELF/Mach-O header reports, can create a Ghidra headless project with a post-script exporting functions, symbols and strings, and can retain radare2 JSON evidence when the engine is installed. Cross-engine graph correlation is still planned.
+- **Native executables:** the adapter writes dependency-free PE/ELF/Mach-O header reports, can create a Ghidra headless project with a post-script exporting functions, symbols and strings, and can retain radare2 JSON evidence when the engine is installed. A provenance-labelled evidence index normalises Ghidra CSV and radare2 JSON findings; full cross-engine call-graph fusion remains planned.
 - **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. For Electron `.asar` files, an optional locally installed REA CLI adapter can perform static JavaScript application analysis; it does not crawl a live website.
 - **Databases:** the CLI can inspect SQLite schema in read-only mode. It does not dump application records, passwords, tokens, or personal data.
 
@@ -176,7 +176,7 @@ reverse-anything analyze
 
 Reports are written to `WORKSPACE/ANALYSIS`; SHA-256 hashes are written to `WORKSPACE/LOGS`. The inventory command does not launch the application or modify the input files.
 
-The previous `omniverse` CLI command remains available as a compatibility alias. The Python import package also remains `omniverse` for compatibility with existing scripts.
+The canonical Python package is `reverse_anything_x`. Use the `reverse-anything` or `reverse-anything-x` command.
 
 ## Workspace layout
 
@@ -238,7 +238,7 @@ reverse-anything android-decompile --file app.apk --approve-decompile
 
 Outputs go to a hash-qualified folder under `WORKSPACE/ANALYSIS/deep/`. The adapter stages a copy before invoking static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
 
-## Multi-engine deep analysis (4.2.0)
+## Multi-engine deep analysis (4.3.0)
 
 REVERSE ANYTHING X now has a real adapter layer inspired by the complementary strengths of Ghidra, radare2, JADX, Apktool and ILSpy. It does not reimplement those mature engines; it detects the artifact, selects the matching local tools, runs them with explicit approval, and organises the evidence in one analysis folder.
 
@@ -275,7 +275,7 @@ reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
 
 The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the input SHA-256 is checked before staging, after staging and after analysis. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including the staged input copy, native `BINARY_METADATA.md` / `binary_metadata.json` summaries, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. Ghidra's optional `RaxExport.java` post-script attempts to export functions, symbols and defined strings as CSV. Available Ghidra and radare2 exports are normalised into `EVIDENCE_INDEX.md` and `evidence_index.json`, with source-engine and source-file provenance. Ghidra direct-call references are linked as graph edges when exported; data-flow links and cross-engine call-graph fusion are not implemented. The `android-decompile` command remains a compatibility alias to the same staged-copy pipeline.
 
-**Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. Dedicated AAB/IPA automation, Java archive bytecode indexing, dynamic debugging, cross-engine call-graph fusion and an AI reasoning agent are not yet implemented. Binary metadata parsing is a lightweight header summary, not a substitute for specialist disassembly.
+**Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. Dedicated AAB/IPA automation, Java archive bytecode indexing, dynamic debugging, cross-engine call-graph fusion and a fully autonomous AI reasoning agent are not yet implemented; REA remains an optional, separately installed companion. Binary metadata parsing is a lightweight header summary, not a substitute for specialist disassembly.
 
 ## Engine map and analysis flow
 
