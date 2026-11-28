@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omniverse.adapters import ToolResult, detect_target, run_deep_analysis
+from reverse_anything_x.adapters import ToolResult, detect_target, run_deep_analysis
 
 
 class REAIntegrationTests(unittest.TestCase):
@@ -30,8 +30,8 @@ class REAIntegrationTests(unittest.TestCase):
     def test_asar_uses_optional_rea_cli_and_writes_handoff(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, target = self.workspace_with(tmp, "app.asar", b"asar sample")
-            with patch("omniverse.adapters.discover_tool", return_value="/fake/rea"), patch(
-                "omniverse.adapters._run", side_effect=self.fake_run
+            with patch("reverse_anything_x.adapters.discover_tool", return_value="/fake/rea"), patch(
+                "reverse_anything_x.adapters._run", side_effect=self.fake_run
             ) as runner:
                 report = run_deep_analysis(target, workspace)
             self.assertIn("rea", report["selected_adapters"])
@@ -50,10 +50,10 @@ class REAIntegrationTests(unittest.TestCase):
             elf[56:58] = (2).to_bytes(2, "little")
             elf[58:60] = (64).to_bytes(2, "little")
             workspace, target = self.workspace_with(tmp, "sample.elf", bytes(elf))
-            with patch("omniverse.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
-                "omniverse.adapters._run", side_effect=self.fake_run
-            ) as runner, patch("omniverse.adapters._run_ghidra", side_effect=self.fake_run), patch(
-                "omniverse.adapters._run_radare2", side_effect=self.fake_run
+            with patch("reverse_anything_x.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
+                "reverse_anything_x.adapters._run", side_effect=self.fake_run
+            ) as runner, patch("reverse_anything_x.adapters._run_ghidra", side_effect=self.fake_run), patch(
+                "reverse_anything_x.adapters._run_radare2", side_effect=self.fake_run
             ):
                 report = run_deep_analysis(target, workspace, rea_function="main", rea_provider="ghidra")
             self.assertIn("rea", report["selected_adapters"])
