@@ -125,8 +125,8 @@ def parse_elf(data: bytes) -> dict[str, Any]:
 
 
 _MACHO = {
-    b"\xfe\xed\xfa\xce": ("<", 32), b"\xce\xfa\xed\xfe": (">", 32),
-    b"\xfe\xed\xfa\xcf": ("<", 64), b"\xcf\xfa\xed\xfe": (">", 64),
+    b"\xce\xfa\xed\xfe": ("<", 32), b"\xfe\xed\xfa\xce": (">", 32),
+    b"\xcf\xfa\xed\xfe": ("<", 64), b"\xfe\xed\xfa\xcf": (">", 64),
 }
 
 
