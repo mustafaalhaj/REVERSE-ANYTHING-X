@@ -96,6 +96,51 @@ Reverse engineering has limits. A compiled client application usually cannot rev
 
 The current release is primarily a static-analysis and workflow toolkit. It is not a universal decompiler, dynamic malware sandbox, debugger, or automatic source-code restoration system. See the [Roadmap](ROADMAP.md) for planned integrations that are not yet implemented.
 
+
+## Detailed capability map
+
+REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis workflow. These two parts have different responsibilities:
+
+| Layer | Responsibility | What it does not imply |
+|---|---|---|
+| Python CLI | Creates the workspace, inventories files, hashes inputs, detects formats, checks local tools, inspects SQLite schema, and invokes the optional APK adapter | It is not a full reverse-engineering suite by itself |
+| Master orchestrator | Chooses a workflow, applies safety rules, and coordinates specialist instructions | It does not magically install tools or inspect files without access |
+| Specialist skills | Provide platform-specific checklists and analysis guidance | A skill is not a compiled integration or proof that a tool ran |
+| External analysis tools | Perform specialised decompilation or binary inspection when installed locally | Their presence and output do not guarantee complete source recovery |
+| Reconstruction workflow | Converts verified findings into a plan and a new implementation | Rebuilt code is not the original application source |
+
+### Platform and artifact coverage
+
+- **Android:** APK inventory and an optional approved static decompilation route using JADX and/or Apktool. The adapter currently accepts APK files; AAB processing is not implemented.
+- **Apple platforms:** the iOS/macOS specialist skill guides examination of supplied IPA or app-bundle contents, property lists, frameworks, and symbols. Automated IPA decompilation is not currently included.
+- **Windows and .NET:** the Windows/.NET skill guides PE and managed-assembly triage. A built-in ILSpy integration is not currently included.
+- **Native executables:** the native-binary skill helps plan static inspection and identify useful local tools. Automated Ghidra project creation is not currently included.
+- **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. It does not crawl a live website or contact remote services.
+- **Databases:** the CLI can inspect SQLite schema in read-only mode. It does not dump application records, passwords, tokens, or personal data.
+
+### Expected analysis deliverables
+
+Depending on the files supplied, the workflow can produce a file inventory, SHA-256 manifest, format/platform notes, SQLite schema summaries, optional APK decompiler output and logs, a recovery-evidence assessment, a list of unknowns, and a reconstruction plan. Not every report is generated for every target: output depends on the detected artifact types and installed tools.
+
+A useful final report should answer five questions: **What was inspected? Which tools actually ran? What evidence was found? What remains unknown? What can be rebuilt responsibly?**
+
+### Who is it for?
+
+- Developers maintaining legacy or undocumented applications.
+- Software owners assessing whether supplied build artifacts are sufficient for maintenance or migration.
+- Engineers planning a replacement when original project files are missing.
+- Security and research teams conducting authorised static analysis.
+- Technical teams documenting application structure, dependencies, and database schemas.
+
+## Reverse-engineering glossary
+
+- **Static analysis:** examining files, metadata, code representations, and structures without running the target program.
+- **Decompilation:** translating compiled code into a higher-level representation; the result may differ substantially from the original source.
+- **Disassembly:** representing machine instructions in assembly language.
+- **Source recovery:** locating original source files when they are present, or assessing which parts can be approximated from available artifacts.
+- **Software reconstruction:** implementing a new project from documented behaviour and verified evidence.
+- **Evidence tier:** a label that tells readers whether a finding is original source, decompiler output, an inference, or newly written code.
+
 ## Quick start — Windows 10/11
 
 **Requirements:** Python 3.10 or newer. No third-party Python package is required for inventory and SQLite schema inspection.
