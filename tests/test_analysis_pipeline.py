@@ -41,6 +41,9 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             self.assertTrue(report["safety"]["input_unchanged"])
             self.assertFalse(report["safety"]["input_modified"])
             self.assertEqual([x["status"] for x in report["results"]], ["success", "success"])
+            self.assertEqual(report["evidence_index"]["node_count"], 0)
+            self.assertTrue((Path(report["analysis_root"]) / "evidence_index.json").is_file())
+            self.assertTrue((Path(report["analysis_root"]) / "EVIDENCE_INDEX.md").is_file())
             self.assertTrue((Path(report["analysis_root"]) / "analysis_manifest.json").is_file())
             self.assertTrue((Path(report["analysis_root"]) / "DEEP_ANALYSIS_REPORT.md").is_file())
 
