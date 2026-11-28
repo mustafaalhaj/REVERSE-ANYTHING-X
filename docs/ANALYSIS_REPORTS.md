@@ -38,14 +38,10 @@ WORKSPACE/
     └── deep/
         └── sample.apk_<sha256-prefix>/
             ├── input/                  # staged copy passed to engines
-            ├── BINARY_METADATA.md      # native PE/ELF/Mach-O header summary, when applicable
-            ├── binary_metadata.json    # machine-readable native metadata, when applicable
             ├── jadx/                   # when JADX is available
             ├── apktool/                # when Apktool is available
             ├── ghidra-project/         # when Ghidra is available
             ├── ghidra-evidence/        # optional functions/symbols/strings CSVs
-            ├── BINARY_METADATA.md     # native binary header summary, when parseable
-            ├── binary_metadata.json
             ├── EVIDENCE_INDEX.md      # normalized tool-derived facts
             ├── evidence_index.json
             ├── radare2/                # when radare2 is available
