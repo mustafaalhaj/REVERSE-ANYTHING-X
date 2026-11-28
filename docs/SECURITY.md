@@ -1,0 +1,25 @@
+# Security and Responsible Use
+
+OMNIVERSE is designed for local, authorised inspection. It is not a malware execution environment or an access-control bypass tool.
+
+## Safe defaults
+
+- INPUT is read-only.
+- Inventory does not launch target files.
+- ZIP-compatible archives are listed, not recursively extracted by inventory.
+- SQLite is opened in read-only mode; row contents are not exported.
+- APK decompilation is a separate opt-in command and does not run the APK.
+- No external network upload is performed by the CLI.
+- Rebuilt output is kept separate and requires user approval.
+
+## Prohibited workflows
+
+- Bypassing DRM, licensing, authentication, encryption, anti-cheat, device security or code-signing restrictions.
+- Accessing private or production systems without authorisation.
+- Extracting credentials, tokens, private keys or personal data unrelated to the approved analysis.
+- Executing unknown applications on a primary workstation.
+- Publishing third-party source, binaries, databases or assets without rights.
+
+## Reporting a vulnerability
+
+Do not publish secrets or exploitable details in public issues. Contact the repository maintainer privately through the security reporting channel configured on the GitHub repository. Until such a channel is configured, do not submit sensitive reports publicly.
