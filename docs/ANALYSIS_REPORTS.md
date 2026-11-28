@@ -64,7 +64,7 @@ Only the folders for the selected artifact family are created. Missing engines a
 - `selected_adapters`: adapter names selected for this family.
 - `binary_metadata`: best-effort PE/ELF/Mach-O header summary; this is not full disassembly.
 - `results`: tool, status, command, output directory, return code, duration and detail.
-- `safety`: workflow assertions about target execution, network access, original modification and staged-copy use.
+- `safety`: target execution, CLI network access, third-party network control, optional REA provider exposure, original modification and staged-copy use.
 
 The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw stdout and stderr logs are always retained. The evidence index merges available CSV/JSON facts and records their source engine. It links direct-call edges exported by Ghidra when both endpoint functions are present. It does not yet infer data-flow edges or merge call graphs across engines.
 
