@@ -44,6 +44,7 @@ def do_doctor():
         print(f"{name:12} {found if found else 'NOT FOUND'}")
     print("\nDoctor checks executable discovery only; it does not validate engine versions or analyse a target.")
     print("Set GHIDRA_HOME / JADX_HOME where supported, or add command-line tools to PATH.")
+    print("REA is optional; configure its MCP/provider separately. See docs/REA_INTEGRATION.md.")
 
 
 def _validated_target(workspace: Path, relative_file: str) -> Path:
