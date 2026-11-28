@@ -94,7 +94,9 @@ def detect_target(path: Path) -> str:
         head = b""
     if ext == ".apk":
         return "android"
-    if ext in {".aab", ".jar", ".war", ".ear"}:
+    if ext == ".aab":
+        return "android-bundle"
+    if ext in {".jar", ".war", ".ear"}:
         return "java-archive"
     if ext in {".ipa"}:
         return "ios-package"
