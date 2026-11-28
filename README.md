@@ -15,7 +15,7 @@
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg">
   <img alt="Status" src="https://img.shields.io/badge/Status-Experimental-orange">
   <img alt="Release" src="https://img.shields.io/badge/Release-4.3.0-6D5DFB">
-  <img alt="CI" src="https://github.com/mustafaalhaj/omniverse-infinity-x/actions/workflows/tests.yml/badge.svg">
+  <img alt="CI" src="https://github.com/mustafaalhaj/REVERSE-ANYTHING-X/actions/workflows/tests.yml/badge.svg">
 </p>
 
 **REVERSE ANYTHING X** is a local-first software reverse-engineering toolkit that combines a Python CLI with specialist AI-agent skills. It helps developers inspect software they own or are authorised to analyse, understand application structure, assess what source material can be recovered, and plan a clean reconstruction based on verifiable evidence.
