@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omniverse.evidence import build_evidence_index
+from reverse_anything_x.evidence import build_evidence_index
 
 
 class EvidenceIndexTests(unittest.TestCase):

@@ -127,7 +127,23 @@ For PE, ELF and Mach-O files, the built-in parser writes `BINARY_METADATA.md` an
 
 These are static-analysis leads. Direct call edges are limited to references Ghidra classifies as calls and are not a complete call graph. Header metadata is not disassembly, and a missing CSV may mean Ghidra did not run the script successfully. Review the Ghidra logs before drawing conclusions.
 
-## 6. Optional APK decompilation
+## 6. Unified evidence index
+
+For native analysis, REVERSE ANYTHING X normalises available Ghidra CSV exports and radare2 JSON facts into `evidence_index.json` and `EVIDENCE_INDEX.md`. The index records source-engine provenance and can include direct-call edges exported by Ghidra. It is not a complete call graph or data-flow model; verify every finding in the native engine output.
+
+![Unified evidence graph](assets/evidence-graph.svg)
+
+## 7. Optional REA companion
+
+REA is an optional, separately installed CLI/MCP companion. It can investigate a selected native function or statically analyse an Electron ASAR archive when configured. See [REA Integration](REA_INTEGRATION.md). For a selected native function, use:
+
+```powershell
+reverse-anything deep-analyze --file sample.exe --approve --rea-function main --rea-provider ghidra
+```
+
+REA may send code or analysis context to its configured model provider. Review that provider's data policy before using private or proprietary samples.
+
+## 8. Optional APK decompilation
 
 Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `reverse-anything doctor` detects them. Then explicitly approve the static decompilation:
 
@@ -137,7 +153,7 @@ reverse-anything android-decompile --file sample.apk --approve-decompile
 
 Both tools may run if available. Each gets a separate output directory and logs. A non-zero exit code must be investigated. The target APK is not executed. The command only supports APK files in this release.
 
-## 7. Rebuild into a separate project
+## 9. Rebuild into a separate project
 
 Do not start reconstruction until the reports have been reviewed. Ask the AI assistant to prepare:
 
@@ -151,26 +167,26 @@ Do not start reconstruction until the reports have been reviewed. Ask the AI ass
 
 After reviewing the plan, approve writing only into `WORKSPACE/REBUILT_PROJECT`. Never merge decompiled third-party code or assets without proper rights. Newly written code is Tier D, not recovered source.
 
-## 8. Run tests
+## 10. Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 python -m compileall -q src
 ```
 
-## 9. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | What to check |
 |---|---|
 | `reverse-anything` not recognised | Activate `.venv`; or run `.venv\\Scripts\\reverse-anything.exe` on Windows |
-| `omniverse` command appears in an older script | The old command remains as a compatibility alias |
+| `reverse-anything` command is not recognised | Activate the virtual environment or reinstall the project with `python -m pip install -e .` |
 | `doctor` says JADX missing | Install JADX separately and ensure its executable is on PATH |
 | APK decompile says no tool found | Check PATH and terminal restart; inspect `doctor` output |
 | SQLite file not recognised | Confirm it is an actual SQLite database beginning with `SQLite format 3` |
 | Workspace created in the wrong place | Run `reverse-anything init-workspace --path C:\\desired\\path\\WORKSPACE` and use `--workspace` on analysis commands |
 | Decompiler output differs from original | Expected; decompilation is approximate and can lose names, comments, formatting and project structure |
 
-## 10. Privacy checklist
+## 12. Privacy checklist
 
 Staging a sample is a non-destructive workflow safeguard, not a sandbox. External parsers still process untrusted data; use an isolated machine for suspicious samples.
 

@@ -1,12 +1,13 @@
 ---
 name: android-recovery
-description: Inspect authorised Android APK/AAB artifacts, manifest, resources, DEX, native libraries and bundled databases.
+description: Inspect authorised Android APK artifacts with REVERSE ANYTHING X, JADX and Apktool.
 ---
-# Android Recovery
-1. Inventory and hash the APK/AAB; keep the original immutable.
-2. Inspect archive entries and identify manifest, resources, DEX, native ABI libraries and bundled assets.
-3. Check `reverse-anything doctor` for JADX and Apktool.
-4. For an APK, only after explicit user approval, run `reverse-anything android-decompile --file <name.apk> --approve-decompile`. The command runs matching local tools on a staged copy and records hashes/logs.
-5. Record exact tool versions, logs, exit codes, and output paths.
-6. JADX produces decompiled Java-like output; Apktool produces decoded resources/manifest/Smali. Neither guarantees original Java/Kotlin source or original project structure.
-7. Do not install, execute, patch, sign or bypass protections on the APK. AAB is detected but automated bundletool extraction is not implemented in this release.
+# Android APK Analysis
+
+1. Inventory and hash the APK; keep the original immutable.
+2. Review package metadata, manifest, resources, DEX and native ABI libraries.
+3. Run `reverse-anything doctor` to check JADX and Apktool availability.
+4. Only after explicit user approval, run `reverse-anything deep-analyze --file <name.apk> --approve`.
+5. Review the separate JADX and Apktool outputs, logs, exit codes and tool versions.
+6. JADX produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees original Java/Kotlin source or original project structure.
+7. AAB analysis is not implemented. Do not execute, patch, sign or bypass protections on the APK.

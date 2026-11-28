@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omniverse.adapters import ToolResult, run_deep_analysis
+from reverse_anything_x.adapters import ToolResult, run_deep_analysis
 
 
 class DeepAnalysisPipelineTests(unittest.TestCase):
@@ -29,8 +29,8 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             original = target.read_bytes()
             def fake_run(tool, executable, args, output_dir, timeout):
                 return ToolResult(tool, "success", [executable, *args], str(output_dir), 0, 0.01)
-            with patch("omniverse.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
-                "omniverse.adapters._run", side_effect=fake_run
+            with patch("reverse_anything_x.adapters.discover_tool", side_effect=lambda name: f"/fake/{name}"), patch(
+                "reverse_anything_x.adapters._run", side_effect=fake_run
             ):
                 report = run_deep_analysis(target, workspace, timeout=30)
             self.assertEqual(target.read_bytes(), original)
@@ -40,6 +40,8 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             self.assertTrue(report["safety"]["tools_processed_staged_copy"])
             self.assertTrue(report["safety"]["input_unchanged"])
             self.assertFalse(report["safety"]["input_modified"])
+            self.assertFalse(report["safety"]["cli_network_access"])
+            self.assertEqual(report["safety"]["rea_provider_network_access"], "not-invoked")
             self.assertEqual([x["status"] for x in report["results"]], ["success", "success"])
             self.assertEqual(report["evidence_index"]["node_count"], 0)
             self.assertTrue((Path(report["analysis_root"]) / "evidence_index.json").is_file())
@@ -52,19 +54,20 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             workspace, target = self.make_workspace(tmp, "application.asar", b"ASAR")
             def fake_run(tool, executable, args, output_dir, timeout):
                 return ToolResult(tool, "success", [executable, *args], str(output_dir), 0, 0.01)
-            with patch("omniverse.adapters.discover_tool", return_value="/fake/rea"), patch(
-                "omniverse.adapters._run", side_effect=fake_run
+            with patch("reverse_anything_x.adapters.discover_tool", return_value="/fake/rea"), patch(
+                "reverse_anything_x.adapters._run", side_effect=fake_run
             ):
                 report = run_deep_analysis(target, workspace, timeout=30)
             self.assertEqual(report["target_type"], "web-source")
             self.assertEqual(report["results"][0]["tool"], "rea")
             self.assertIn("analyze-javascript-application", report["results"][0]["command"])
             self.assertTrue((Path(report["analysis_root"]) / "REA_HANDOFF.md").is_file())
+            self.assertEqual(report["safety"]["rea_provider_network_access"], "possible")
 
     def test_rea_function_option_is_rejected_for_non_native_target(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, target = self.make_workspace(tmp, "sample.apk", b"APK")
-            with patch("omniverse.adapters._run") as runner:
+            with patch("reverse_anything_x.adapters._run") as runner:
                 with self.assertRaises(ValueError):
                     run_deep_analysis(target, workspace, rea_function="main")
                 runner.assert_not_called()
@@ -72,7 +75,7 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
     def test_missing_android_tools_are_reported_without_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, target = self.make_workspace(tmp, "sample.apk", b"PK\x03\x04" + b"data")
-            with patch("omniverse.adapters.discover_tool", return_value=None):
+            with patch("reverse_anything_x.adapters.discover_tool", return_value=None):
                 report = run_deep_analysis(target, workspace)
             self.assertEqual(report["target_type"], "android")
             self.assertEqual([x["status"] for x in report["results"]], ["not-found", "not-found"])
