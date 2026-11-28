@@ -67,6 +67,10 @@ Only the folders for the selected artifact family are created. Missing engines a
 
 The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw stdout and stderr logs are always retained. The evidence index merges available CSV/JSON facts and records their source engine. It links direct-call edges exported by Ghidra when both endpoint functions are present. It does not yet infer data-flow edges or merge call graphs across engines.
 
+<p align="center">
+  <img src="assets/evidence-graph.svg" alt="Unified evidence graph with Ghidra direct-call edges and radare2 facts" width="100%">
+</p>
+
 ## 4. Recovery evidence levels
 
 <p align="center">
