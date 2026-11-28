@@ -5,6 +5,7 @@
 - Added dependency-free PE, ELF, thin Mach-O and universal Mach-O header inspection with JSON and Markdown reports.
 - Added a bundled Ghidra post-script to export function, symbol and string evidence as CSV.
 - Added radare2 analysis output retention and best-effort JSON evidence parsing.
+- Added a unified evidence index that merges Ghidra CSV and radare2 JSON facts with source-engine provenance; graph edges remain unimplemented.
 - Hardened subprocess logging by streaming stdout/stderr to files instead of buffering unbounded output in memory.
 - Added staged-copy hash verification before and after engine processing and rejected symbolic-link path components.
 - Corrected Mach-O endian/magic mapping and repaired escaped binary-signature test fixtures.
