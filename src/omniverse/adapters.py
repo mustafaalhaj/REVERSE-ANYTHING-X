@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .binary_formats import FormatError, write_binary_report
+from .evidence import build_evidence_index
 
 
 @dataclass
@@ -300,6 +301,7 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
     else:
         results.append(_not_implemented("format-detection", root, "Unknown format; no external engine was launched."))
 
+    evidence_index = build_evidence_index(root)
     after = sha256_file(target)
     if after != before:
         raise RuntimeError("Original INPUT hash changed during analysis; inspect the workspace before continuing.")
@@ -307,6 +309,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
         "schema_version": 2, "target": str(target), "staged_target": str(staged),
         "target_type": kind, "sha256": before, "size_bytes": target.stat().st_size,
         "analysis_root": str(root), "selected_adapters": selected, "binary_metadata": metadata,
+        "evidence_index": {"node_count": evidence_index["node_count"], "edge_count": evidence_index["edge_count"],
+                          "json": str(root / "evidence_index.json"), "markdown": str(root / "EVIDENCE_INDEX.md")},
         "results": [asdict(item) for item in results],
         "safety": {
             "target_executed": False, "network_access": False, "input_modified": False, "input_unchanged": after == before,
@@ -323,6 +327,7 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
                  (f" (exit {x.return_code})" if x.return_code is not None else "") +
                  (f": {x.detail}" if x.detail else "") for x in results)
     lines += ["", "## Evidence interpretation", "",
+              '- Unified evidence index: ' + str(evidence_index["node_count"]) + ' nodes, ' + str(evidence_index["edge_count"]) + ' edges; see EVIDENCE_INDEX.md.',
               "- Binary metadata is a structural header summary, not full disassembly.",
               "- Ghidra and radare2 results must be reviewed in their native output and logs.",
               "- Decompiler output is derived representation, not original source code.",
