@@ -46,6 +46,7 @@ WORKSPACE/
             ├── ghidra-evidence/        # optional functions/symbols/strings/call-edge CSVs
             ├── EVIDENCE_INDEX.md      # normalized tool-derived facts
             ├── evidence_index.json
+            ├── REA_HANDOFF.md         # optional REA CLI / MCP agent instructions
             ├── radare2/                # when radare2 is available
             ├── ilspy/                  # when ILSpy is available
             ├── analysis_manifest.json
