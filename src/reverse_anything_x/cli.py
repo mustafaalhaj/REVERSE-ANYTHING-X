@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from . import __version__
 from .adapters import discover_tool, run_deep_analysis
 from .core import analyze_workspace, default_workspace, init_workspace
 
