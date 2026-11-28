@@ -62,7 +62,7 @@ def discover_tool(name: str) -> str | None:
 def is_managed_dotnet_pe(path: Path) -> bool:
     """Best-effort PE CLI-header check; does not load or execute the target."""
     try:
-        data = path.read_bytes()[:2 * 1024 * 1024]
+        with path.open("rb") as stream:\n            data = stream.read(2 * 1024 * 1024)
         if len(data) < 0x40 or data[:2] != b"MZ":
             return False
         pe_offset = int.from_bytes(data[0x3C:0x40], "little")
