@@ -1,4 +1,4 @@
-name: test
+name: REVERSE ANYTHING X · CI
 on:
   push:
   pull_request:
