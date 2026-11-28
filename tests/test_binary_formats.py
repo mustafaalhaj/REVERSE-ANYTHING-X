@@ -64,7 +64,7 @@ class BinaryFormatTests(unittest.TestCase):
 
     def test_managed_pe_cli_directory_detection(self):
         data = bytearray(make_pe())
-        optional = 0x84 + 24
+        optional = 0x80 + 24
         data[optional + 108:optional + 112] = (16).to_bytes(4, "little")
         cli = optional + 112 + 14 * 8
         data[cli:cli + 4] = (0x2000).to_bytes(4, "little")
