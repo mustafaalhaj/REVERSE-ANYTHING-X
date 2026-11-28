@@ -78,6 +78,38 @@ def _read_radare(path: Path) -> list[dict[str, Any]]:
     return nodes[:MAX_RECORDS]
 
 
+def _read_call_edges(path: Path, function_nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
+        return []
+    by_address = {
+        item["address"]: item["id"]
+        for item in function_nodes
+        if item["source_engine"] == "ghidra" and item["address"]
+    }
+    edges = []
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        for index, row in enumerate(csv.DictReader(stream)):
+            if index >= MAX_RECORDS:
+                break
+            source_id = by_address.get(row.get("source_address", ""))
+            target_id = by_address.get(row.get("target_address", ""))
+            if not source_id or not target_id:
+                continue
+            callsite = row.get("callsite_address", "")
+            identity = "|".join((source_id, target_id, callsite, path.name)).encode("utf-8", "replace")
+            edges.append({
+                "id": hashlib.sha256(identity).hexdigest()[:20],
+                "type": "call",
+                "source": source_id,
+                "target": target_id,
+                "callsite_address": callsite or None,
+                "source_engine": "ghidra",
+                "source_file": path.name,
+                "confidence": "tool-derived",
+            })
+    return edges
+
+
 def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
     """Merge exported engine facts into a provenance-labelled, deduplicated evidence index."""
     analysis_root = analysis_root.expanduser().resolve()
@@ -92,6 +124,7 @@ def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
     for item in nodes:
         unique.setdefault(item["id"], item)
     ordered = sorted(unique.values(), key=lambda item: (item["type"], item["source_engine"], item["address"] or "", item["name"]))
+    edges = _read_call_edges(export_dir / "call_edges.csv", ordered)
     summary: dict[str, int] = {}
     for item in ordered:
         key = f"{item['source_engine']}:{item['type']}"
@@ -100,10 +133,10 @@ def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
         "schema_version": 1,
         "analysis_root": str(analysis_root),
         "node_count": len(ordered),
-        "edge_count": 0,
+        "edge_count": len(edges),
         "summary": summary,
         "nodes": ordered,
-        "edges": [],
+        "edges": edges,
         "limitations": [
             "Evidence records are tool-derived and require analyst validation.",
             "No cross-reference edges are inferred in this release.",
@@ -111,13 +144,13 @@ def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
         ],
     }
     (analysis_root / "evidence_index.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    lines = ["# Unified Evidence Index", "", f"- Evidence nodes: **{len(ordered)}**", "- Cross-reference edges: **0 (not yet implemented)**", "", "## Evidence by engine and type", ""]
+    lines = ["# Unified Evidence Index", "", f"- Evidence nodes: **{len(ordered)}**", f"- Ghidra call edges: **{len(edges)}**", "", "## Evidence by engine and type", ""]
     lines.extend(f"- {key}: {count}" for key, count in sorted(summary.items()))
     if not summary:
         lines.append("- No structured engine exports were found. Review engine logs and installed tool availability.")
     lines += ["", "## Interpretation", "",
               "- Each node records its source engine and is labelled tool-derived.",
-              "- This index currently normalises exported facts; it does not yet link call graphs or cross-references.",
+              "- Call edges are derived from Ghidra references; they are not a complete or authoritative call graph.",
               "- Validate findings in the original Ghidra/radare2 outputs before relying on them."]
     (analysis_root / "EVIDENCE_INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result
