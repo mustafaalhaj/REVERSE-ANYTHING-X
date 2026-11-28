@@ -139,7 +139,7 @@ def build_evidence_index(analysis_root: Path) -> dict[str, Any]:
         "edges": edges,
         "limitations": [
             "Evidence records are tool-derived and require analyst validation.",
-            "No cross-reference edges are inferred in this release.",
+            "Only direct call edges exported by Ghidra are included; other cross-reference types are not inferred.",
             "A missing record may mean the selected engine did not export it.",
         ],
     }
