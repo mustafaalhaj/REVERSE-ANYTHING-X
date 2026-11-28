@@ -23,3 +23,8 @@ REVERSE ANYTHING X is designed for local, authorised software inspection. It is 
 ## Reporting a vulnerability
 
 Do not publish secrets or exploitable details in public issues. Contact the repository maintainer privately through the security reporting channel configured on the GitHub repository. Until such a channel is configured, do not submit sensitive reports publicly.
+
+
+## Staged analysis is not a sandbox
+
+The deep-analysis adapter computes a SHA-256 hash and copies the input to an analysis-specific directory. It asks installed third-party tools to process that staged copy. This protects the original from intentional modification by the orchestrator, but it does not isolate parser processes from the operating system. Vulnerabilities in third-party parsers may still be exploitable by malformed input. Use a disposable VM or otherwise isolated machine for suspicious samples, and do not treat the approval flag as a safety guarantee.
