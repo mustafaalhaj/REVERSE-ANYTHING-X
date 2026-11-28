@@ -71,7 +71,7 @@ Install a release that provides the `r2` command and add its executable director
 
 Install the ILSpy command-line tool that provides `ilspycmd`. Ensure the .NET runtime required by that tool is installed and the executable is on PATH.
 
-Open a new terminal after making permanent PATH changes.
+Open a new terminal after making permanent PATH changes. When a Windows `.bat` wrapper is required, keep the repository, workspace and sample paths free of command-shell metacharacters such as `&`, `|`, `<`, `>`, `^`, `%` and `!`; the adapter rejects these arguments rather than passing them to `cmd.exe`.
 
 ## 5. Verify the setup
 
