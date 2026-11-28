@@ -225,7 +225,8 @@ def _run_radare2(executable: str, staged: Path, root: Path, timeout: int) -> Too
     return result
 
 
-def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,\n                      rea_function: str | None = None, rea_provider: str = "ghidra") -> dict:
+def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
+                      rea_function: str | None = None, rea_provider: str = "ghidra") -> dict:
     """Run selected local static engines against a verified staged copy under ANALYSIS."""
     if timeout < 1 or timeout > 86400:
         raise ValueError("timeout must be between 1 and 86400 seconds")
@@ -371,7 +372,7 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,\n     
             "",
             "Use the REA MCP server with the original target path and a focused question. Select a workflow supported by the installed REA release and provider.",
         ]
-    (root / "REA_HANDOFF.md").write_text("\\n".join(handoff_lines) + "\\n", encoding="utf-8")
+    (root / "REA_HANDOFF.md").write_text("\n".join(handoff_lines) + "\n", encoding="utf-8")
 
     evidence_index = build_evidence_index(root)
     after = sha256_file(target)
