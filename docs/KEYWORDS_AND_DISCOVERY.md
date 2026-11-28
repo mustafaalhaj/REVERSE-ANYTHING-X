@@ -1,59 +1,26 @@
 # REVERSE ANYTHING X — Search Keywords and Repository Topics
 
-This document groups relevant search phrases for discoverability. Keywords describe the project's actual scope; they are not claims that every listed platform has a fully automated integration.
+Keywords describe the project's actual scope; they are not claims that every platform has a fully automated integration.
 
 ## Core identity
-- reverse engineering
-- software reverse engineering
 - reverse engineering toolkit
-- reverse engineering framework
-- software analysis toolkit
-- application analysis
-- software inspection
-- software reconstruction
+- local-first software analysis
+- static reverse engineering
+- evidence-driven reconstruction
+- source-recovery assessment
 
-## Code and binary analysis
-- static analysis
-- static code analysis
-- binary analysis
-- binary inspection
-- executable analysis
-- disassembly
-- decompilation
-- source code analysis
-- source recovery
-- program analysis
-- software forensics
-
-## Platforms and artifact types
-- Android APK analysis
-- APK decompiler
-- Android application analysis
-- iOS application analysis
-- macOS application analysis
-- Windows executable analysis
-- .NET assembly analysis
-- native binary analysis
-- web application analysis
-- JavaScript bundle analysis
+## Integrated capabilities
+- PE / ELF / Mach-O header metadata
+- Ghidra headless orchestration
+- radare2 static analysis
+- Android APK decompilation
+- JADX and Apktool integration
+- .NET assembly decompilation with ILSpy
 - SQLite schema inspection
-- legacy software analysis
+- SHA-256 evidence inventory
+- AI agent skills and specialist workflows
 
-## Workflow and engineering
-- AI agent skills
-- AI-assisted analysis
-- local-first tooling
-- application migration
-- legacy application maintenance
-- codebase reconstruction
-- software architecture discovery
-- dependency analysis
-- SHA-256 file inventory
-- evidence-based reverse engineering
-
-## Recommended GitHub Topics
-
-Use these as repository topics (lowercase, hyphen-separated):
+## GitHub topics
 
 ```text
 reverse-engineering
@@ -63,29 +30,31 @@ static-analysis
 decompilation
 source-recovery
 software-reconstruction
-software-forensics
 binary-analysis
 binary-inspection
-executable-analysis
 android-apk
 apk-analysis
-android-analysis
-ios-analysis
 dotnet
+ios-analysis
 web-analysis
 sqlite
+ghidra
+radare2
+jadx
+apktool
+ilspy
 ai-agent
 agent-skills
 python
 local-first
 ```
 
-## Short GitHub description
+## Short description
 
 ```text
-Local-first software reverse-engineering toolkit for authorized static analysis, decompilation workflows, source-recovery assessment, and evidence-driven reconstruction.
+REVERSE ANYTHING X — Local-first multi-engine toolkit for authorised static analysis, decompilation workflows, source-recovery assessment, and evidence-driven reconstruction.
 ```
 
-## Long project summary
+## Actual integration scope
 
-REVERSE ANYTHING X combines a Python command-line utility and modular AI-agent skills to help inspect authorised software artifacts, inventory files, preserve hashes, review supported package and database structures, coordinate platform-specific analysis, assess recovery limits, and plan a clean reconstruction. It is local-first and evidence-driven. The current CLI includes read-only inventory and SQLite schema inspection plus an optional, approval-gated Android APK static-decompilation adapter. Other platform workflows are specialist guidance, not yet universal automated integrations.
+The Python CLI includes read-only inventory and SQLite schema inspection, dependency-free PE/ELF/Mach-O header reports, approved local adapters for Ghidra/radare2/JADX/Apktool/ILSpy, staged-copy integrity checks, structured manifests and reports. AAB/IPA automation, live website crawling, dynamic sandboxing and cross-engine evidence graphs are not currently implemented.
