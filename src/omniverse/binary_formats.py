@@ -82,18 +82,25 @@ def parse_pe(data: bytes) -> dict[str, Any]:
         "format": "PE", "architecture": {0x14C: "x86", 0x8664: "x86_64", 0x1C0: "ARM", 0xAA64: "ARM64"}.get(machine, f"unknown-0x{machine:04x}"),
         "bits": bits, "timestamp_unix": timestamp, "image_base": image_base,
         "characteristics": characteristics, "section_count": sections, "sections": section_rows,
-        "managed_cli_header_present": _pe_cli_directory_present(data, opt, magic),
+        "managed_cli_header_present": _pe_cli_directory_present(data, opt, magic, optional_size),
     }
 
 
-def _pe_cli_directory_present(data: bytes, opt: int, magic: int) -> bool:
-    directory_offset = 96 if magic == 0x10B else 112
-    entry = opt + directory_offset + 14 * 8
+def _pe_cli_directory_present(data: bytes, opt: int, magic: int, optional_size: int) -> bool:
+    if magic == 0x10B:
+        count_offset, directory_offset = 92, 96
+    elif magic == 0x20B:
+        count_offset, directory_offset = 108, 112
+    else:
+        return False
+    if optional_size < directory_offset + 15 * 8 or opt + optional_size > len(data):
+        return False
     try:
-        return _u32(data, entry) != 0 and _u32(data, entry + 4) != 0
+        count = _u32(data, opt + count_offset)
+        entry = opt + directory_offset + 14 * 8
+        return count > 14 and _u32(data, entry) != 0 and _u32(data, entry + 4) != 0
     except FormatError:
         return False
-
 
 def parse_elf(data: bytes) -> dict[str, Any]:
     if len(data) < 16 or data[:4] != b"\x7fELF":
