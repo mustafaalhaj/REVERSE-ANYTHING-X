@@ -1,7 +1,9 @@
-# Roadmap
+# REVERSE ANYTHING X — Roadmap
 
-## Implemented in 4.0.0
-- Master and specialist Skills.
+## Implemented in 4.0.1
+- REVERSE ANYTHING X project branding and updated documentation.
+- `reverse-anything` CLI command, with the old `omniverse` command retained as a compatibility alias.
+- Master and specialist AI-agent skills.
 - Local static file inventory and hash reporting.
 - ZIP-compatible package member listing.
 - Read-only SQLite schema inspection.
