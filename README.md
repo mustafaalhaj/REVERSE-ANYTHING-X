@@ -36,7 +36,8 @@ The project is designed for practical software analysis across Android, iOS/macO
 | iOS/macOS analysis | Specialist skill | Guided inspection of app bundles, plist files, frameworks and symbols |
 | Windows/.NET analysis | Implemented adapter | Detects managed PE candidates and invokes locally installed ILSpy; optional Ghidra cross-inspection |
 | Native binary analysis | Implemented adapters | Built-in PE/ELF/Mach-O header metadata plus local Ghidra headless and radare2 analysis |
-| Unified evidence index | Implemented foundation | Normalises Ghidra CSV and radare2 JSON facts with source-engine provenance; graph edges are not yet inferred |
+| Unified evidence index | Implemented foundation | Normalises Ghidra CSV and radare2 JSON facts with provenance and Ghidra direct-call edges |
+| Optional REA companion | Optional local adapter | REA CLI handoff for Electron ASAR analysis and targeted native-function investigation when configured |
 | Web application analysis | Specialist skill | Analysis of supplied source files, bundles, source maps and manifests |
 | Project reconstruction planning | Included | Evidence-based plan for a separate, new implementation |
 | Dynamic sandbox / malware lab | Not included | Unknown target files are never executed by the current release |
@@ -118,12 +119,12 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 - **Apple platforms:** the iOS/macOS specialist skill guides examination of supplied IPA or app-bundle contents, property lists, frameworks, and symbols. Automated IPA decompilation is not currently included.
 - **Windows and .NET:** the adapter performs a best-effort managed PE check and can invoke locally installed ILSpy for project-style decompilation; Ghidra is available as an optional cross-inspection engine.
 - **Native executables:** the adapter writes dependency-free PE/ELF/Mach-O header reports, can create a Ghidra headless project with a post-script exporting functions, symbols and strings, and can retain radare2 JSON evidence when the engine is installed. Cross-engine graph correlation is still planned.
-- **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. It does not crawl a live website or contact remote services.
+- **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. For Electron `.asar` files, an optional locally installed REA CLI adapter can perform static JavaScript application analysis; it does not crawl a live website.
 - **Databases:** the CLI can inspect SQLite schema in read-only mode. It does not dump application records, passwords, tokens, or personal data.
 
 ### Expected analysis deliverables
 
-Depending on the files supplied, the workflow can produce a file inventory, SHA-256 manifest, format/platform notes, SQLite schema summaries, optional APK decompiler output and logs, a recovery-evidence assessment, a provenance-labelled unified evidence index, a list of unknowns, and a reconstruction plan. Not every report is generated for every target: output depends on the detected artifact types and installed tools.
+Depending on the files supplied, the workflow can produce a file inventory, SHA-256 manifest, format/platform notes, SQLite schema summaries, optional APK decompiler output and logs, a recovery-evidence assessment, a provenance-labelled unified evidence index, an optional `REA_HANDOFF.md` for a connected agent, a list of unknowns, and a reconstruction plan. Not every report is generated for every target: output depends on the detected artifact types and installed tools.
 
 A useful final report should answer five questions: **What was inspected? Which tools actually ran? What evidence was found? What remains unknown? What can be rebuilt responsibly?**
 
