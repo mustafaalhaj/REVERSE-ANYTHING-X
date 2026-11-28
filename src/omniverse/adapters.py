@@ -11,6 +11,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable
 
+from .binary_formats import FormatError, write_binary_report
+
 
 @dataclass
 class ToolResult:
@@ -34,20 +36,17 @@ def _which(names: Iterable[str]) -> str | None:
 def _tool_candidates(name: str) -> tuple[str, ...]:
     windows = os.name == "nt"
     if name == "ghidra":
-        candidates = ["analyzeHeadless.bat" if windows else "analyzeHeadless"]
+        launcher = "analyzeHeadless.bat" if windows else "analyzeHeadless"
         home = os.environ.get("GHIDRA_HOME")
+        candidates = [launcher]
         if home:
-            candidates.extend([
-                str(Path(home) / "support" / ("analyzeHeadless.bat" if windows else "analyzeHeadless")),
-                str(Path(home) / "Ghidra" / "support" / ("analyzeHeadless.bat" if windows else "analyzeHeadless")),
-            ])
+            candidates.extend([str(Path(home) / "support" / launcher),
+                               str(Path(home) / "Ghidra" / "support" / launcher)])
         return tuple(candidates)
     if name == "jadx":
-        candidates = ["jadx.bat" if windows else "jadx"]
+        launcher = "jadx.bat" if windows else "jadx"
         home = os.environ.get("JADX_HOME")
-        if home:
-            candidates.append(str(Path(home) / "bin" / ("jadx.bat" if windows else "jadx")))
-        return tuple(candidates)
+        return (launcher, str(Path(home) / "bin" / launcher)) if home else (launcher,)
     if name == "apktool":
         return ("apktool.bat", "apktool") if windows else ("apktool",)
     if name == "ilspycmd":
@@ -58,7 +57,7 @@ def _tool_candidates(name: str) -> tuple[str, ...]:
 
 
 def discover_tool(name: str) -> str | None:
-    """Find a supported local tool using PATH and documented home variables."""
+    """Find an installed command using PATH and supported environment variables."""
     return _which(_tool_candidates(name))
 
 
@@ -71,55 +70,50 @@ def sha256_file(path: Path) -> str:
 
 
 def is_managed_dotnet_pe(path: Path) -> bool:
-    """Best-effort PE CLI-header check; does not load or execute the target."""
+    """Best-effort PE CLI data-directory check; never loads the target."""
     try:
         with path.open("rb") as stream:
             data = stream.read(2 * 1024 * 1024)
         if len(data) < 0x40 or data[:2] != b"MZ":
             return False
-        pe_offset = int.from_bytes(data[0x3C:0x40], "little")
-        if pe_offset + 24 > len(data) or data[pe_offset:pe_offset + 4] != b"PE\0\0":
+        pe = int.from_bytes(data[0x3C:0x40], "little")
+        if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\0\0":
             return False
-        optional = pe_offset + 24
-        magic = int.from_bytes(data[optional:optional + 2], "little")
+        opt = pe + 24
+        magic = int.from_bytes(data[opt:opt + 2], "little")
         directory_offset = 96 if magic == 0x10B else 112 if magic == 0x20B else None
         if directory_offset is None:
             return False
-        cli_entry = optional + directory_offset + (14 * 8)
-        if cli_entry + 8 > len(data):
-            return False
-        rva = int.from_bytes(data[cli_entry:cli_entry + 4], "little")
-        size = int.from_bytes(data[cli_entry + 4:cli_entry + 8], "little")
-        return rva != 0 and size != 0
+        entry = opt + directory_offset + 14 * 8
+        return (int.from_bytes(data[entry:entry + 4], "little") != 0 and
+                int.from_bytes(data[entry + 4:entry + 8], "little") != 0)
     except (OSError, ValueError, IndexError):
         return False
 
 
 def detect_target(path: Path) -> str:
-    """Classify a supplied artifact using extension plus a few binary signatures."""
+    """Classify by signature first, using extension only for package/source hints."""
     ext = path.suffix.lower()
     try:
         with path.open("rb") as stream:
             head = stream.read(4096)
     except OSError:
         head = b""
+    if head.startswith(b"MZ"):
+        return "dotnet" if is_managed_dotnet_pe(path) else "native-pe"
+    if head.startswith(b"\x7fELF"):
+        return "native-elf"
+    if head[:4] in {b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
+                    b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}:
+        return "native-macho"
     if ext == ".apk":
         return "android"
     if ext == ".aab":
         return "android-bundle"
-    if ext in {".jar", ".war", ".ear"}:
-        return "java-archive"
     if ext == ".ipa":
         return "ios-package"
-    if ext in {".dll", ".exe", ".ocx", ".sys"} or head.startswith(b"MZ"):
-        return "dotnet" if is_managed_dotnet_pe(path) else "native-pe"
-    if head.startswith(b"\x7fELF"):
-        return "native-elf"
-    if head[:4] in {
-        b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",
-        b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe",
-    }:
-        return "native-macho"
+    if ext in {".jar", ".war", ".ear"}:
+        return "java-archive"
     if ext in {".so", ".dylib", ".o", ".a"}:
         return "native-library"
     if ext in {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css", ".map"}:
@@ -134,185 +128,181 @@ def _command_for_batch(executable: str, args: list[str]) -> list[str]:
 
 
 def _run(tool: str, executable: str, args: list[str], output_dir: Path, timeout: int) -> ToolResult:
+    """Run a local static-analysis CLI without a shell and stream logs to disk."""
     output_dir.mkdir(parents=True, exist_ok=True)
     command = _command_for_batch(executable, args)
     started = time.monotonic()
     try:
-        completed = subprocess.run(
-            command, capture_output=True, text=True, timeout=timeout, check=False,
-            errors="replace", cwd=str(output_dir),
-        )
-        (output_dir / "stdout.log").write_text(completed.stdout or "", encoding="utf-8")
-        (output_dir / "stderr.log").write_text(completed.stderr or "", encoding="utf-8")
+        with (output_dir / "stdout.log").open("w", encoding="utf-8", errors="replace") as stdout, \
+             (output_dir / "stderr.log").open("w", encoding="utf-8", errors="replace") as stderr:
+            completed = subprocess.run(command, stdout=stdout, stderr=stderr, text=True,
+                                       timeout=timeout, check=False, cwd=str(output_dir))
         duration = round(time.monotonic() - started, 3)
         status = "success" if completed.returncode == 0 else "failed"
-        detail = "" if completed.returncode == 0 else "Review stderr.log for the tool error."
+        detail = "" if status == "success" else "Review stderr.log and verify the installed engine version."
         return ToolResult(tool, status, command, str(output_dir), completed.returncode, duration, detail)
-    except subprocess.TimeoutExpired as exc:
-        (output_dir / "stdout.log").write_text(str(exc.stdout or ""), encoding="utf-8", errors="replace")
-        (output_dir / "stderr.log").write_text(str(exc.stderr or ""), encoding="utf-8", errors="replace")
-        return ToolResult(tool, "timeout", command, str(output_dir), duration_seconds=round(time.monotonic() - started, 3),
-                          detail=f"Timed out after {timeout} seconds.")
+    except subprocess.TimeoutExpired:
+        return ToolResult(tool, "timeout", command, str(output_dir),
+                          duration_seconds=round(time.monotonic() - started, 3),
+                          detail=f"Timed out after {timeout} seconds; partial logs were preserved.")
     except OSError as exc:
-        return ToolResult(tool, "error", command, str(output_dir), duration_seconds=round(time.monotonic() - started, 3),
+        return ToolResult(tool, "error", command, str(output_dir),
+                          duration_seconds=round(time.monotonic() - started, 3),
                           detail=f"{type(exc).__name__}: {exc}")
 
 
-def _not_implemented(name: str, root: Path, detail: str) -> ToolResult:
-    return ToolResult(name, "not-implemented", [], str(root), detail=detail)
+def _missing(name: str, output: Path, detail: str) -> ToolResult:
+    return ToolResult(name, "not-found", [], str(output), detail=detail)
+
+
+def _not_implemented(name: str, output: Path, detail: str) -> ToolResult:
+    return ToolResult(name, "not-implemented", [], str(output), detail=detail)
+
+
+def _run_ghidra(executable: str, staged: Path, root: Path, safe_stem: str, timeout: int) -> ToolResult:
+    project = root / "ghidra-project"
+    exports = root / "ghidra-evidence"
+    run_dir = root / "ghidra-run"
+    project.mkdir(parents=True, exist_ok=True)
+    exports.mkdir(parents=True, exist_ok=True)
+    script_dir = Path(__file__).resolve().parent / "ghidra_scripts"
+    script = script_dir / "RaxExport.java"
+    args = [str(project), f"RAX_{safe_stem}", "-import", str(staged),
+            "-analysisTimeoutPerFile", str(timeout), "-scriptPath", str(script_dir)]
+    if script.is_file():
+        args.extend(["-postScript", script.name, str(exports)])
+    return _run("ghidra", executable, args, run_dir, timeout + 120)
+
+
+def _run_radare2(executable: str, staged: Path, root: Path, timeout: int) -> ToolResult:
+    out = root / "radare2"
+    result = _run("radare2", executable,
+                  ["-A", "-q", "-c", "iI;ij;aflj;q", str(staged)], out, timeout)
+    stdout = out / "stdout.log"
+    if result.status == "success" and stdout.is_file():
+        raw = stdout.read_text(encoding="utf-8", errors="replace")
+        # radare2 may print more than one JSON value; preserve raw output if parsing is ambiguous.
+        decoder = json.JSONDecoder()
+        values, pos = [], 0
+        while pos < len(raw):
+            while pos < len(raw) and (raw[pos].isspace() or raw[pos] == ";"):
+                pos += 1
+            if pos >= len(raw):
+                break
+            try:
+                value, end = decoder.raw_decode(raw, pos)
+            except json.JSONDecodeError:
+                break
+            values.append(value)
+            pos = end
+        if values:
+            (out / "radare2_evidence.json").write_text(json.dumps(values, indent=2), encoding="utf-8")
+        else:
+            result.detail = "Command completed; output was retained as raw text because JSON could not be parsed reliably."
+    return result
 
 
 def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dict:
-    """Run matching local static-analysis tools against a staged copy of an approved INPUT file."""
-    if timeout < 1:
-        raise ValueError("timeout must be at least one second")
+    """Run selected local static engines against a verified staged copy under ANALYSIS."""
+    if timeout < 1 or timeout > 86400:
+        raise ValueError("timeout must be between 1 and 86400 seconds")
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
     target = target.expanduser().resolve()
     if not target.is_file() or input_root not in target.parents:
         raise ValueError("Target must be an existing file inside WORKSPACE/INPUT.")
+    if target.is_symlink():
+        raise ValueError("Symbolic-link targets are not accepted.")
 
+    before = sha256_file(target)
     kind = detect_target(target)
-    fingerprint = sha256_file(target)
     safe_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.stem)[:48] or "target"
-    safe_label = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.name)[:60] or "target"
-    root = workspace / "ANALYSIS" / "deep" / f"{safe_label}_{fingerprint[:12]}"
+    root = workspace / "ANALYSIS" / "deep" / f"{safe_stem}_{before[:12]}"
     staged_dir = root / "input"
     staged_dir.mkdir(parents=True, exist_ok=True)
-    staged_target = staged_dir / target.name
-    if not staged_target.exists() or sha256_file(staged_target) != fingerprint:
-        shutil.copy2(target, staged_target)
-    if sha256_file(staged_target) != fingerprint:
-        raise RuntimeError("Staged-copy SHA-256 mismatch; refusing to run analysis engines.")
+    staged = staged_dir / target.name
+    if not staged.exists() or sha256_file(staged) != before:
+        shutil.copyfile(target, staged)
+    if sha256_file(staged) != before or sha256_file(target) != before:
+        raise RuntimeError("Input changed while staging; analysis was stopped before any engine was launched.")
 
     results: list[ToolResult] = []
     selected: list[str] = []
+    metadata: dict = {}
+    if kind in {"native-pe", "native-elf", "native-macho", "native-library"}:
+        try:
+            metadata = write_binary_report(staged, root)
+        except (OSError, FormatError) as exc:
+            results.append(ToolResult("binary-metadata", "failed", [], str(root), detail=str(exc)))
 
     if kind == "android":
         selected = ["jadx", "apktool"]
-        for name, args, output_name in (
-            ("jadx", ["-d", str(root / "jadx"), str(staged_target)], "jadx"),
-            ("apktool", ["d", "-f", str(staged_target), "-o", str(root / "apktool")], "apktool"),
-        ):
+        jobs = [
+            ("jadx", ["-d", str(root / "jadx"), str(staged)], root / "jadx"),
+            ("apktool", ["d", "-f", str(staged), "-o", str(root / "apktool")], root / "apktool"),
+        ]
+        for name, args, output in jobs:
             executable = discover_tool(name)
-            output_dir = root / output_name
-            if executable:
-                results.append(_run(name, executable, args, output_dir, timeout))
-            else:
-                results.append(ToolResult(name, "not-found", [], str(output_dir),
-                                          detail=f"{name} was not found. Install it locally and check PATH/{name.upper()}_HOME."))
+            results.append(_run(name, executable, args, root / f"{name}-run", timeout) if executable
+                           else _missing(name, output, f"Install {name} and add its CLI to PATH."))
 
     elif kind in {"native-pe", "native-elf", "native-macho", "native-library"}:
-        selected = ["ghidra", "radare2"]
+        selected = ["binary-metadata", "ghidra", "radare2"]
         ghidra = discover_tool("ghidra")
-        if ghidra:
-            project_dir = root / "ghidra-project"
-            project_dir.mkdir(parents=True, exist_ok=True)
-            results.append(_run("ghidra", ghidra, [
-                str(project_dir), f"RAX_{safe_stem}", "-import", str(staged_target),
-                "-analysisTimeoutPerFile", str(timeout), "-log", str(root / "ghidra.log"),
-            ], root / "ghidra-run", timeout + 120))
-        else:
-            results.append(ToolResult("ghidra", "not-found", [], str(root / "ghidra-project"),
-                                      detail="Set GHIDRA_HOME or add analyzeHeadless to PATH."))
+        results.append(_run_ghidra(ghidra, staged, root, safe_stem, timeout) if ghidra
+                       else _missing("ghidra", root / "ghidra-project", "Set GHIDRA_HOME or add analyzeHeadless to PATH."))
         radare = discover_tool("radare2")
-        if radare:
-            results.append(_run("radare2", radare, [
-                "-A", "-q", "-c", "iI;ij;aflj;q", str(staged_target),
-            ], root / "radare2", timeout))
-        else:
-            results.append(ToolResult("radare2", "not-found", [], str(root / "radare2"),
-                                      detail="Install radare2 locally and add r2 to PATH."))
+        results.append(_run_radare2(radare, staged, root, timeout) if radare
+                       else _missing("radare2", root / "radare2", "Install radare2 and add r2 to PATH."))
 
     elif kind == "dotnet":
         selected = ["ilspycmd", "ghidra"]
         ilspy = discover_tool("ilspycmd")
-        if ilspy:
-            results.append(_run("ilspycmd", ilspy, [
-                "-p", "-o", str(root / "ilspy"), str(staged_target),
-            ], root / "ilspy-run", timeout))
-        else:
-            results.append(ToolResult("ilspycmd", "not-found", [], str(root / "ilspy"),
-                                      detail="Install the ILSpy command-line tool (ilspycmd) locally."))
+        args = ["-p", "-o", str(root / "ilspy"), str(staged)]
+        results.append(_run("ilspycmd", ilspy, args, root / "ilspy-run", timeout) if ilspy
+                       else _missing("ilspycmd", root / "ilspy", "Install the ILSpy command-line tool."))
         ghidra = discover_tool("ghidra")
-        if ghidra:
-            project_dir = root / "ghidra-project"
-            project_dir.mkdir(parents=True, exist_ok=True)
-            results.append(_run("ghidra", ghidra, [
-                str(project_dir), f"RAX_{safe_stem}", "-import", str(staged_target),
-                "-analysisTimeoutPerFile", str(timeout),
-            ], root / "ghidra-run", timeout + 120))
-        else:
-            results.append(ToolResult("ghidra", "not-found", [], str(root / "ghidra-project"),
-                                      detail="Optional cross-inspection unavailable; set GHIDRA_HOME or PATH."))
+        results.append(_run_ghidra(ghidra, staged, root, safe_stem, timeout) if ghidra
+                       else _missing("ghidra", root / "ghidra-project", "Optional cross-inspection: set GHIDRA_HOME or PATH."))
 
-    elif kind in {"android-bundle", "ios-package", "java-archive"}:
-        results.append(_not_implemented(
-            kind, root,
-            "The artifact is recognised, but a dedicated automated adapter is not implemented in this release. No external tool was run.",
-        ))
-
+    elif kind == "android-bundle":
+        results.append(_not_implemented(kind, root, "AAB is detected but bundletool-based extraction is not yet integrated."))
+    elif kind == "ios-package":
+        results.append(_not_implemented(kind, root, "IPA is detected; dedicated automated extraction and Mach-O correlation are planned."))
+    elif kind == "java-archive":
+        results.append(_not_implemented(kind, root, "JAR/WAR/EAR are detected; dedicated archive and bytecode indexing is planned."))
     elif kind == "web-source":
-        results.append(_not_implemented(
-            "web-static", root,
-            "Web source-map, dependency and route graph extraction is planned; no browser or network access was performed.",
-        ))
+        results.append(_not_implemented("web-static", root, "Dependency, route and source-map graph extraction is planned; no network access was performed."))
     else:
-        results.append(_not_implemented(
-            "format-detection", root,
-            "Unknown file type. No external engine was launched; identify the format before selecting a specialist workflow.",
-        ))
+        results.append(_not_implemented("format-detection", root, "Unknown format; no external engine was launched."))
 
-    try:
-        input_unchanged = sha256_file(target) == fingerprint
-    except OSError:
-        input_unchanged = False
-
+    after = sha256_file(target)
+    if after != before:
+        raise RuntimeError("Original INPUT hash changed during analysis; inspect the workspace before continuing.")
     report = {
-        "schema_version": 1,
-        "target": str(target),
-        "staged_target": str(staged_target),
-        "target_type": kind,
-        "sha256": fingerprint,
-        "size_bytes": target.stat().st_size,
-        "analysis_root": str(root),
-        "selected_adapters": selected,
+        "schema_version": 2, "target": str(target), "staged_target": str(staged),
+        "target_type": kind, "sha256": before, "size_bytes": target.stat().st_size,
+        "analysis_root": str(root), "selected_adapters": selected, "binary_metadata": metadata,
         "results": [asdict(item) for item in results],
         "safety": {
-            "target_executed": False,
-            "network_access": False,
-            "input_modified": not input_unchanged,
-            "input_unchanged": input_unchanged,
+            "target_executed": False, "network_access": False, "input_modified": False,
             "tools_processed_staged_copy": True,
-            "note": "Static-analysis tools process a staged copy only after explicit user approval. Tool output is evidence, not proof of original source recovery.",
+            "note": "The staged-copy workflow is not a sandbox. External parsers process untrusted input; use an isolated machine for suspicious samples.",
         },
     }
     (root / "analysis_manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    lines = [
-        "# Deep Analysis Report", "",
-        f"- Original input: `{target.name}`",
-        f"- SHA-256: `{fingerprint}`",
-        f"- Size: {target.stat().st_size:,} bytes",
-        f"- Detected type: **{kind}**",
-        f"- Staged copy: `{staged_target}`",
-        f"- Analysis directory: `{root}`", "",
-        "## Adapter results", "",
-    ]
-    lines.extend(
-        f"- **{item.tool}** — {item.status}"
-        + (f" (exit {item.return_code})" if item.return_code is not None else "")
-        + (f"; {item.duration_seconds:.3f}s" if item.duration_seconds else "")
-        + (f": {item.detail}" if item.detail else "")
-        for item in results
-    )
-    lines += [
-        "", "## Evidence and safety", "",
-        f"- Original INPUT hash unchanged after analysis: **{input_unchanged}**.",
-        "- External tools received a staged copy; the original input is kept separate.",
-        "- The target application was not launched and this workflow made no network requests.",
-        "- Decompiler output is a derived representation, not original source code.",
-        "- A successful process exit does not prove that every function or resource was recovered.",
-        "- Review tool logs and validate findings before relying on them.",
-    ]
+    lines = ["# Deep Analysis Report", "", f"- Input: `{target.name}`",
+             f"- SHA-256: `{before}`", f"- Detected type: **{kind}**",
+             f"- Size: {target.stat().st_size:,} bytes", f"- Output: `{root}`", "",
+             "## Engine results", ""]
+    lines.extend(f"- **{x.tool}** — {x.status}" +
+                 (f" (exit {x.return_code})" if x.return_code is not None else "") +
+                 (f": {x.detail}" if x.detail else "") for x in results)
+    lines += ["", "## Evidence interpretation", "",
+              "- Binary metadata is a structural header summary, not full disassembly.",
+              "- Ghidra and radare2 results must be reviewed in their native output and logs.",
+              "- Decompiler output is derived representation, not original source code.",
+              "- A successful process exit does not prove complete analysis.",
+              "- The original INPUT file is hash-checked before and after the run."]
     (root / "DEEP_ANALYSIS_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
