@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omniverse.adapters import ToolResult, run_deep_analysis
+from reverse_anything_x.adapters import ToolResult, run_deep_analysis
 
 
 class DeepAnalysisPipelineTests(unittest.TestCase):
