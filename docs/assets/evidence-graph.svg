@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">REVERSE ANYTHING X evidence graph</title>
+<desc id="desc">Provenance-labelled function, symbol, string and binary metadata nodes. Ghidra direct-call edges connect source and destination functions; radare2 facts remain separately attributed.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#202b46"/></linearGradient>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8" fill="#a5b4fc"/></marker>
+</defs>
+<rect width="1200" height="620" rx="26" fill="url(#bg)"/>
+<g font-family="Arial" text-anchor="middle">
+  <text x="600" y="52" font-size="29" font-weight="700" fill="#f8fafc">UNIFIED EVIDENCE INDEX</text>
+  <text x="600" y="82" font-size="16" fill="#cbd5e1">Normalised facts · source provenance · analyst-verifiable outputs</text>
+  <rect x="50" y="125" width="270" height="360" rx="18" fill="#1d3151" stroke="#60a5fa" stroke-width="2"/>
+  <text x="185" y="164" font-size="22" font-weight="700" fill="#bfdbfe">GHIDRA EXPORTS</text>
+  <rect x="85" y="190" width="200" height="55" rx="10" fill="#2b4770"/><text x="185" y="224" font-size="18" fill="#fff">functions.csv</text>
+  <rect x="85" y="260" width="200" height="55" rx="10" fill="#2b4770"/><text x="185" y="294" font-size="18" fill="#fff">symbols.csv</text>
+  <rect x="85" y="330" width="200" height="55" rx="10" fill="#2b4770"/><text x="185" y="364" font-size="18" fill="#fff">strings.csv</text>
+  <rect x="85" y="400" width="200" height="55" rx="10" fill="#2b4770"/><text x="185" y="434" font-size="18" fill="#fff">call_edges.csv</text>
+  <rect x="880" y="125" width="270" height="360" rx="18" fill="#233b32" stroke="#34d399" stroke-width="2"/>
+  <text x="1015" y="164" font-size="22" font-weight="700" fill="#a7f3d0">RADARE2 EXPORTS</text>
+  <rect x="915" y="220" width="200" height="65" rx="10" fill="#315847"/><text x="1015" y="260" font-size="18" fill="#fff">ij · binary info</text>
+  <rect x="915" y="310" width="200" height="65" rx="10" fill="#315847"/><text x="1015" y="350" font-size="18" fill="#fff">aflj · functions</text>
+  <text x="1015" y="430" font-size="15" fill="#d1fae5">Raw logs retained</text>
+  <rect x="410" y="135" width="380" height="90" rx="16" fill="#43356b" stroke="#c4b5fd" stroke-width="2"/>
+  <text x="600" y="173" font-size="22" font-weight="700" fill="#ede9fe">EVIDENCE INDEX</text>
+  <text x="600" y="200" font-size="15" fill="#ddd6fe">JSON + Markdown · stable node IDs</text>
+  <path d="M320 260H390V180H410M880 260H810V180H790" stroke="#a5b4fc" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="405" y="285" width="390" height="175" rx="16" fill="#17283c" stroke="#64748b" stroke-width="1.5"/>
+  <text x="600" y="318" font-size="20" font-weight="700" fill="#e2e8f0">EXAMPLE FUNCTION NODES</text>
+  <rect x="445" y="345" width="125" height="58" rx="10" fill="#365b85"/><text x="507" y="379" font-size="16" fill="#fff">main()</text>
+  <rect x="630" y="345" width="125" height="58" rx="10" fill="#365b85"/><text x="692" y="379" font-size="16" fill="#fff">parse()</text>
+  <path d="M570 374H630" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="600" y="430" font-size="14" fill="#fde68a">Ghidra direct-call edge</text>
+  <path d="M600 225V275" stroke="#a5b4fc" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="600" y="520" font-size="17" fill="#cbd5e1">Every node records engine + source file + address + tool-derived confidence</text>
+  <text x="600" y="554" font-size="15" fill="#fca5a5">Not a complete call graph · indirect calls and data-flow edges may be missing</text>
+  <text x="600" y="584" font-size="14" fill="#94a3b8">Validate each finding in the original Ghidra / radare2 output</text>
+</g>
+</svg>
