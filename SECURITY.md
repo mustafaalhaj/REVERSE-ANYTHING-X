@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported scope
-OMNIVERSE is intended for local, authorised software analysis. It is not a malware sandbox and does not bypass technical protections.
+REVERSE ANYTHING X is intended for local, authorised software analysis. It is not a malware sandbox and does not bypass technical protections.
 
 ## Safe defaults
 - Original input is treated as read-only.
@@ -9,6 +9,7 @@ OMNIVERSE is intended for local, authorised software analysis. It is not a malwa
 - SQLite schema inspection uses read-only mode and does not export row contents.
 - APK decompilation is opt-in and static only.
 - No remote upload is performed by the CLI.
+- Rebuilt output is kept separate and requires user approval.
 
 ## Prohibited use
 Do not use this project to bypass DRM, licensing, authentication, encryption, anti-cheat, code signing, device security, or access controls. Do not access private production systems or databases without authorisation. Do not publish third-party code, binaries, secrets, or personal data without rights.
