@@ -234,15 +234,15 @@ reverse-anything android-decompile --file app.apk --approve-decompile
 
 Outputs go to a hash-qualified folder under `WORKSPACE/ANALYSIS/deep/`. The adapter stages a copy before invoking static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
 
-## Multi-engine deep analysis (4.1.0)
+## Multi-engine deep analysis (4.2.0)
 
 REVERSE ANYTHING X now has a real adapter layer inspired by the complementary strengths of Ghidra, radare2, JADX, Apktool and ILSpy. It does not reimplement those mature engines; it detects the artifact, selects the matching local tools, runs them with explicit approval, and organises the evidence in one analysis folder.
 
 | Target | Engines | Current integration |
 |---|---|---|
 | Android APK | JADX + Apktool | Java-like decompilation plus resources, manifest and Smali decoding |
-| Native PE / ELF / Mach-O | Ghidra headless + radare2 | Ghidra project import/analysis and radare2 information/function analysis |
-| Managed .NET PE | ILSpy + optional Ghidra | Project-style decompilation and optional cross-inspection |
+| Native PE / ELF / Mach-O | Built-in parser + Ghidra headless + radare2 | PE sections / image base, ELF header metadata, Mach-O architecture headers, Ghidra project import and evidence export script, radare2 raw/JSON evidence where parseable |
+| Managed .NET PE | ILSpy + optional Ghidra | Managed PE detection, project-style decompilation and optional Ghidra cross-inspection |
 | Web source/bundles | Built-in inventory | Detailed dependency/source-map graph extraction is planned |
 | iOS IPA / AAB | Not yet automated | Detection/planning only; dedicated adapters are future work |
 
@@ -265,9 +265,9 @@ reverse-anything deep-analyze --file sample.exe --approve
 reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
 ```
 
-The target must be inside `WORKSPACE/INPUT`. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including a staged input copy, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. The `android-decompile` command remains as a compatibility alias to the same staged-copy pipeline.
+The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the input SHA-256 is checked before staging, after staging and after analysis. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>_<sha256-prefix>/`, including a staged input copy, `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. Native formats also receive `BINARY_METADATA.md` and `binary_metadata.json`. When Ghidra is installed, the bundled `RaxExport.java` post-script attempts to export function, symbol and string CSV evidence. The `android-decompile` command remains as a compatibility alias to the same staged-copy pipeline.
 
-**Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. iOS, AAB, dynamic debugging, automated call-graph fusion, and an AI reasoning agent are not yet implemented.
+**Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. Dedicated AAB/IPA automation, Java archive bytecode indexing, dynamic debugging, cross-engine call-graph fusion and an AI reasoning agent are not yet implemented. Binary metadata parsing is a lightweight header summary, not a substitute for specialist disassembly.
 
 ## Engine map and analysis flow
 
