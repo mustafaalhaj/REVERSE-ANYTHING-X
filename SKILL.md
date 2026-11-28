@@ -18,10 +18,10 @@ The repository and analysis workspace are separate. By default, the workspace is
 
 ## Workflow
 1. Confirm the user's authority to inspect the supplied files and identify the target folder.
-2. Run `reverse-anything doctor` and `reverse-anything analyze` first. The inventory is read-only and does not execute target programs.
+2. Run `reverse-anything doctor` and `reverse-anything analyze` first. The inventory is read-only and does not execute target programs. For deeper inspection, use `reverse-anything deep-analyze --file <relative-path> --approve` only after confirming the target and installed engines.
 3. Select the most specific skill in `skills/` based on file evidence.
-4. Check tool availability. Never assume a tool is installed or claim an operation ran without a real result.
-5. Use static inspection first. Android APK decompilation requires the explicit `--approve-decompile` flag. Do not silently run decompilers, installers, target files, or network calls.
+4. Check tool availability. The 4.1 adapter layer can invoke JADX/Apktool for APKs, Ghidra headless/radare2 for native PE/ELF/Mach-O candidates, and ILSpy for managed .NET PE files. Never assume a tool is installed or claim an operation ran without a real result.
+5. Use static inspection first. Deep analysis requires explicit `--approve`; the legacy Android-only command requires `--approve-decompile`. These commands invoke installed parsers/decompilers on target data. Do not silently run them, install tools, execute target applications, or make network calls.
 6. Label every source claim using the evidence tiers in `docs/RECOVERY_TIERS.md`.
 7. Create a reconstruction plan and acceptance criteria. Obtain explicit approval before writing into `WORKSPACE/REBUILT_PROJECT`.
 8. Implement only the approved scope, preserve INPUT, and test the new project.
