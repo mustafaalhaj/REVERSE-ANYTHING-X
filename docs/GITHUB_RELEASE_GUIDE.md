@@ -1,50 +1,45 @@
-# GitHub Repository Setup and Release Guide
+# REVERSE ANYTHING X — Repository Setup and Release Guide
 
 ## Recommended repository metadata
 
-- **Repository name:** `omniverse-infinity-x`
-- **Description:** `Local-first AI-agent skills and tools for authorized reverse engineering, source recovery assessment, and software reconstruction.`
-- **Topics:** `reverse-engineering`, `agent-skills`, `android-apk`, `decompilation`, `software-analysis`, `sqlite`, `python`, `static-analysis`, `reconstruction`.
+- **Repository name:** `reverse-anything-x`
+- **Description:** `Local-first software reverse-engineering toolkit for authorized analysis, static inspection, decompilation, source-recovery assessment, and software reconstruction.`
+- **Topics:** `reverse-engineering`, `reverse-engineering-tools`, `software-analysis`, `static-analysis`, `decompilation`, `source-recovery`, `software-reconstruction`, `android-apk`, `apk-analysis`, `binary-analysis`, `dotnet`, `ios-analysis`, `sqlite`, `web-analysis`, `ai-agent`, `agent-skills`, `python`, `local-first`.
 - **Suggested initial visibility:** Private until all files and licensing have been reviewed; make Public when ready.
 
-## Create the repository
+## Rename the existing repository
 
-1. Sign in to GitHub and open https://github.com/new.
-2. Enter `omniverse-infinity-x` as the repository name.
-3. Add the description above.
-4. Select Public or Private.
-5. Do not initialise with README, license or `.gitignore`; this local project already includes them.
-6. Create the repository.
+On GitHub, open **Settings → General → Repository name**, change `omniverse-infinity-x` to `reverse-anything-x`, and save. Then update the local remote:
+
+```powershell
+git remote set-url origin https://github.com/mustafaalhaj/reverse-anything-x.git
+```
+
+The legacy Python import package `omniverse` and CLI alias `omniverse` are retained for compatibility. The preferred installed command is `reverse-anything`.
+
+## Update About details
+
+Set the repository description to the text above. Add the suggested GitHub topics to the About section; the README and Python package metadata already list searchable project keywords.
 
 ## Publish from Windows PowerShell
 
-Open PowerShell in the local repository folder and run:
+Open PowerShell in the local repository folder:
 
 ```powershell
-git init -b main
+git status
 git add .
 git status
 git diff --cached --stat
-git commit -m "Initial release: OMNIVERSE INFINITY X 4.0.0"
-git remote add origin https://github.com/YOUR-USERNAME/omniverse-infinity-x.git
-git push -u origin main
+git commit -m "Rebrand as REVERSE ANYTHING X"
+git push
 ```
 
-Replace `YOUR-USERNAME` with your GitHub login. Complete GitHub's browser authentication when prompted. Never paste passwords or tokens into source files or commands.
-
-## Publish with GitHub CLI
-
-If GitHub CLI is installed and authenticated (`gh auth login`):
+If you are configuring a new remote:
 
 ```powershell
-git init -b main
-git add .
-git status
-git commit -m "Initial release: OMNIVERSE INFINITY X 4.0.0"
-gh repo create omniverse-infinity-x --source=. --remote=origin --push --public
+git remote add origin https://github.com/mustafaalhaj/reverse-anything-x.git
+git push -u origin main
 ```
-
-Use `--private` if you want a private repository first.
 
 ## Before pushing
 
