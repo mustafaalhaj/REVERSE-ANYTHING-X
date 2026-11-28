@@ -21,3 +21,8 @@ Do not disclose secrets or exploit details in public issues. Until a private rep
 ## Third-party parser risk
 
 The deep-analysis adapter stages a copy of the input before invoking installed third-party parsers. Staging protects the original file from intentional modification by the orchestrator; it is not a sandbox. Malformed samples may exploit vulnerabilities in Ghidra, radare2, JADX, Apktool, ILSpy, or their runtimes. Use a disposable, isolated analysis environment for suspicious files.
+
+
+## Optional model-provider exposure
+
+The core CLI does not make network requests, but optional third-party tools and the REA companion are outside that guarantee. REA may send code snippets or analysis context to its configured model provider. Review the provider policy and organisation rules before using confidential or customer samples.
