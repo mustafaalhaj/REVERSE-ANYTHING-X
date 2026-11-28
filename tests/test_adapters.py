@@ -1,10 +1,11 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from omniverse.adapters import detect_target, is_managed_dotnet_pe
+from omniverse.adapters import _command_for_batch, detect_target, is_managed_dotnet_pe
 
 
 class AdapterDetectionTests(unittest.TestCase):
@@ -31,6 +32,13 @@ class AdapterDetectionTests(unittest.TestCase):
             target = Path(tmp) / "sample.aab"
             target.write_bytes(b"not-executed")
             self.assertEqual(detect_target(target), "android-bundle")
+
+    def test_windows_batch_wrapper_rejects_cmd_metacharacters(self):
+        with patch("omniverse.adapters.os.name", "nt"):
+            with self.assertRaises(ValueError):
+                _command_for_batch("jadx.bat", ["sample&evil.apk"])
+            command = _command_for_batch(r"C:\Program Files (x86)\tool.bat", ["sample.apk"])
+            self.assertEqual(command[1:4], ["/d", "/v:off", "/c"])
 
     def test_rejects_non_pe_as_managed(self):
         with tempfile.TemporaryDirectory() as tmp:
