@@ -256,6 +256,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
 
     before = sha256_file(target)
     kind = detect_target(target)
+    if rea_function and kind not in {"native-pe", "native-elf", "native-macho", "native-library"}:
+        raise ValueError("--rea-function is currently supported for native PE/ELF/Mach-O binaries only.")
     safe_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.stem)[:48] or "target"
     safe_label = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.name)[:60] or "target"
     root = workspace / "ANALYSIS" / "deep" / f"{safe_label}_{before[:12]}"
@@ -325,8 +327,6 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
         results.append(_not_implemented("format-detection", root, "Unknown format; no external engine was launched."))
 
     if rea_function:
-        if kind not in {"native-pe", "native-elf", "native-macho", "native-library"}:
-            raise ValueError("--rea-function is currently supported for native PE/ELF/Mach-O binaries only.")
         rea = discover_tool("rea")
         if rea:
             results.append(_run("rea", rea, ["function", str(staged), rea_function,
