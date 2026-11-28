@@ -1,5 +1,9 @@
 # REVERSE ANYTHING X — User Guide
 
+![REVERSE ANYTHING X architecture](assets/architecture.svg)
+
+This guide explains installation, workspace setup, engine configuration, static analysis, report interpretation and safe reconstruction. For individual engine prerequisites, see [Engine Setup](ENGINE_SETUP.md); for report fields, see [Analysis Reports](ANALYSIS_REPORTS.md); for common questions, see [FAQ](FAQ.md).
+
 ## 1. Install
 
 ### Windows 10 / 11
@@ -87,6 +91,9 @@ Read SKILL.md and skills/database-recovery/SKILL.md. Inspect SQLite schema only.
 ```
 
 ## 5. Multi-engine static analysis
+
+![Approved static analysis workflow](assets/deep-analysis-flow.svg)
+
 
 Read the [Engine Setup Guide](ENGINE_SETUP.md) and install only the engines you need. Check detection first:
 
