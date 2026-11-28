@@ -18,7 +18,11 @@ class EvidenceIndexTests(unittest.TestCase):
             ghidra.mkdir()
             radare.mkdir()
             (ghidra / "functions.csv").write_text(
-                'name,address,body_bytes,is_thunk,is_external\nmain,0x401000,32,false,false\n',
+                'name,address,body_bytes,is_thunk,is_external\nmain,0x401000,32,false,false\nhelper,0x401100,16,false,false\n',
+                encoding="utf-8",
+            )
+            (ghidra / "call_edges.csv").write_text(
+                'source_name,source_address,callsite_address,target_name,target_address\nmain,0x401000,0x401010,helper,0x401100\n',
                 encoding="utf-8",
             )
             (ghidra / "symbols.csv").write_text(
@@ -35,10 +39,11 @@ class EvidenceIndexTests(unittest.TestCase):
             ]), encoding="utf-8")
 
             result = build_evidence_index(root)
-            self.assertEqual(result["node_count"], 5)
-            self.assertEqual(result["edge_count"], 0)
+            self.assertEqual(result["node_count"], 6)
+            self.assertEqual(result["edge_count"], 1)
             self.assertTrue(any(x["source_engine"] == "ghidra" and x["type"] == "string" for x in result["nodes"]))
             self.assertTrue(any(x["source_engine"] == "radare2" and x["type"] == "function" for x in result["nodes"]))
+            self.assertEqual(result["edges"][0]["callsite_address"], "0x401010")
             self.assertTrue((root / "evidence_index.json").is_file())
             self.assertTrue((root / "EVIDENCE_INDEX.md").is_file())
 
@@ -46,7 +51,7 @@ class EvidenceIndexTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result = build_evidence_index(Path(tmp))
             self.assertEqual(result["node_count"], 0)
-            self.assertIn("No cross-reference edges", result["limitations"][1])
+            self.assertIn("Only direct call edges", result["limitations"][1])
 
 
 if __name__ == "__main__":
