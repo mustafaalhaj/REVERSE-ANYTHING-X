@@ -6,9 +6,9 @@ from omniverse.core import classify, init_workspace, analyze_workspace
 
 class CoreTests(unittest.TestCase):
     def test_android_classification(self):
-        self.assertEqual(classify(Path("sample.apk"), b"PK\\x03\\x04"), "Android package")
+        self.assertEqual(classify(Path("sample.apk"), b"PK\x03\x04"), "Android package")
     def test_pe_signature_classification(self):
-        self.assertEqual(classify(Path("odd.bin"), b"MZ\\x00\\x00"), "Windows PE candidate")
+        self.assertEqual(classify(Path("odd.bin"), b"MZ\x00\x00"), "Windows PE candidate")
     def test_workspace_init(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = init_workspace(Path(tmp) / "WORKSPACE")
