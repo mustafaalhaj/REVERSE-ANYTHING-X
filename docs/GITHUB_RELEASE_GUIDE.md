@@ -1,51 +1,26 @@
 # REVERSE ANYTHING X — Repository Setup and Release Guide
 
-## Recommended repository metadata
+## Canonical metadata
 
-- **Repository name:** `reverse-anything-x`
-- **Description:** `Local-first software reverse-engineering toolkit for authorized analysis, static inspection, decompilation, source-recovery assessment, and software reconstruction.`
-- **Topics:** `reverse-engineering`, `reverse-engineering-tools`, `software-analysis`, `static-analysis`, `decompilation`, `source-recovery`, `software-reconstruction`, `android-apk`, `apk-analysis`, `binary-analysis`, `dotnet`, `ios-analysis`, `sqlite`, `web-analysis`, `ai-agent`, `agent-skills`, `python`, `local-first`.
-- **Suggested initial visibility:** Private until all files and licensing have been reviewed; make Public when ready.
+- **Project name:** REVERSE ANYTHING X
+- **Recommended repository name:** `reverse-anything-x`
+- **Description:** `Local-first multi-engine toolkit for authorised static analysis, decompilation workflows, provenance-labelled evidence indexing, and evidence-driven reconstruction.`
+- **Topics:** use the list in [KEYWORDS_AND_DISCOVERY.md](KEYWORDS_AND_DISCOVERY.md).
 
-## Rename the existing repository
+## GitHub repository rename
 
-On GitHub, open **Settings → General → Repository name**, change `omniverse-infinity-x` to `reverse-anything-x`, and save. Then update the local remote:
+The current repository URL remains `mustafaalhaj/omniverse-infinity-x` because the connected GitHub integration does not expose repository-settings rename. An owner/admin can rename it through **Settings → General → Repository name** to `reverse-anything-x`. Then update local Git remotes:
 
 ```powershell
 git remote set-url origin https://github.com/mustafaalhaj/reverse-anything-x.git
 ```
 
-The legacy Python import package `omniverse` and CLI alias `omniverse` are retained for compatibility. The preferred installed command is `reverse-anything`.
+## Release checklist
 
-## Update About details
-
-Set the repository description to the text above. Add the suggested GitHub topics to the About section; the README and Python package metadata already list searchable project keywords.
-
-## Publish from Windows PowerShell
-
-Open PowerShell in the local repository folder:
-
-```powershell
-git status
-git add .
-git status
-git diff --cached --stat
-git commit -m "Rebrand as REVERSE ANYTHING X"
-git push
-```
-
-If you are configuring a new remote:
-
-```powershell
-git remote add origin https://github.com/mustafaalhaj/reverse-anything-x.git
-git push -u origin main
-```
-
-## Before pushing
-
-- Run the test suite.
-- Review `git status` and staged changes.
-- Do not include `WORKSPACE`, APK/AAB/IPA/EXE/DLL files, databases, decompiler outputs, secrets, or personal data.
-- Confirm you have rights to publish all documentation and source files.
-- After pushing, open the repository page and confirm the README SVG images render.
-- Add a GitHub Release only after the published repository passes CI.
+1. Run `python -m unittest discover -s tests -v`.
+2. Run `python -m compileall -q src`.
+3. Check `git status` and staged changes.
+4. Exclude WORKSPACE contents, target binaries, decompiler outputs, secrets, databases and personal data.
+5. Confirm package version, CLI version, changelog and README agree.
+6. Verify all README and documentation SVGs render.
+7. Publish a GitHub Release only after CI passes on the target commit.
