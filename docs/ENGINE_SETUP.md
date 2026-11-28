@@ -13,7 +13,7 @@ This guide configures optional third-party engines for REVERSE ANYTHING X. The P
 
 | Engine | Main target | Adapter command | Output |
 |---|---|---|---|
-| Ghidra headless | Native PE, ELF, Mach-O; optional .NET cross-inspection | `analyzeHeadless` | Ghidra project under `ghidra-project/` |
+| Ghidra headless | Native PE, ELF, Mach-O; optional .NET cross-inspection | `analyzeHeadless` | Ghidra project and optional `ghidra-evidence/*.csv` exports |
 | radare2 | Native PE, ELF, Mach-O and libraries | `r2` | Analysis logs under `radare2/` |
 | JADX | Android APK / DEX | `jadx` | Java-like decompiled view under `jadx/` |
 | Apktool | Android APK resources / Smali | `apktool` | Decoded resources and Smali under `apktool/` |
@@ -81,7 +81,7 @@ From the repository's virtual environment:
 reverse-anything doctor
 ```
 
-The doctor command checks whether command-line executables can be located. It does not prove that the installed version is compatible or that every target can be analysed.
+The doctor command checks whether command-line executables can be located. It does not prove that the installed version is compatible or that every target can be analysed. Native binaries also receive a built-in PE/ELF/Mach-O header summary without requiring an external engine.
 
 ## 6. Run analysis
 
@@ -100,7 +100,7 @@ reverse-anything deep-analyze --file sample.exe --approve
 reverse-anything deep-analyze --file libsample.so --approve --timeout 3600
 ```
 
-Only run the command matching your file. The adapter stages a copy beneath the analysis output and invokes matching engines against that copy. The original file in INPUT is not intentionally modified.
+Only run the command matching your file. The adapter rejects symbolic-link path components, stages a copy beneath the analysis output, and checks the original SHA-256 before staging, after staging and after engine completion. Native binaries receive a built-in header summary; Ghidra may export functions, symbols and strings as CSV through the bundled post-script. The original file in INPUT is not intentionally modified. Staging is not a sandbox.
 
 ## 7. Troubleshooting
 
