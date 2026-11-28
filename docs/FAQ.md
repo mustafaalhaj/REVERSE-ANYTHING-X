@@ -1,24 +1,42 @@
-# FAQ
+# REVERSE ANYTHING X — FAQ
 
-## Does REVERSE ANYTHING X replace Ghidra, JADX or Apktool?
+## Does REVERSE ANYTHING X replace Ghidra, JADX, radare2 or Apktool?
 
-No. It orchestrates selected local command-line tools and organises their outputs. Those specialist engines remain responsible for their own analysis.
+No. It coordinates selected locally installed specialist engines and organises their outputs. Those engines remain responsible for their own analysis.
 
 ## Does it recover the original source code?
 
-Not in general. Source files included in the input can be preserved as original source (Tier A). Decompilers produce approximations (Tier B). Behavioural explanations are inferences (Tier C). A replacement project is newly written code (Tier D).
+Not in general. Source files included in the input may be original source (Tier A). Decompilers produce approximations (Tier B). Behavioural explanations are inferences (Tier C). A replacement project is newly written code (Tier D).
 
-## Does it support every Android or Apple package?
+## Which artifact types are automated?
 
-No. The automated decompilation adapter currently supports APK. AAB and IPA are detected but have no dedicated automated adapter in this release.
+- Android APK: JADX and Apktool.
+- Native PE, ELF and Mach-O: built-in header metadata, Ghidra headless and radare2.
+- Managed .NET PE: ILSpy with optional Ghidra cross-inspection.
+- Electron ASAR: optional REA CLI workflow when installed and configured.
+- SQLite: read-only schema inspection.
 
-## Does it execute the application?
+AAB/IPA automation, Java archive bytecode indexing, live website crawling and dynamic sandboxing are not implemented as automated pipelines.
+
+## What does the unified evidence index do?
+
+It normalises selected Ghidra CSV and radare2 JSON facts into nodes with source-engine provenance, and includes direct-call edges when exported by the Ghidra script. It is not a complete call graph or data-flow engine.
+
+## Is REA required?
+
+No. REA is an optional separately installed companion for targeted native-function investigation and Electron ASAR analysis. Standard inventory, Ghidra, radare2, JADX, Apktool and ILSpy workflows do not require REA.
+
+## Does REA upload my code?
+
+REA's data handling depends on the REA configuration and selected model provider. Review the provider's policy before using private or proprietary samples. REVERSE ANYTHING X does not silently configure a remote model provider.
+
+## Does the toolkit execute the application?
 
 No. The current workflow is static analysis. It does not launch the target application and does not provide a dynamic sandbox.
 
-## Are files uploaded to a cloud service?
+## Are files uploaded by the Python CLI?
 
-The Python CLI does not upload target files. It invokes tools installed on the local machine. Users should still review each external tool's behaviour and keep private samples and reports secure.
+The Python CLI does not upload target files. It invokes tools installed on the local machine. Third-party tools and optional model providers may have their own behaviours and should be reviewed independently.
 
 ## Why is an engine marked NOT FOUND?
 
@@ -28,15 +46,7 @@ The adapter could not locate its command-line executable through PATH or its sup
 
 The artifact family was identified, but an automated adapter for it is not part of this release. The roadmap records future work; it should not be mistaken for an existing feature.
 
-## Does the unified evidence index build a complete call graph?
-
-It exports direct call references from Ghidra when available and links them between indexed function nodes. It is not a complete call graph: unresolved/external calls, indirect calls, data-flow relationships and cross-engine edge fusion may be missing. Each record must be validated in the original engine output.
-
-## What does native binary metadata include?
-
-The built-in parser reports selected PE, ELF and Mach-O header fields and section/architecture summaries. It is not a full disassembler and does not yet provide complete imports, exports, relocations or load-command analysis.
-
-## Is a successful run proof of a complete analysis?
+## Is a successful run proof of complete analysis?
 
 No. A successful process exit only means the tool returned exit code zero. Review logs, output completeness, warnings and limitations.
 
