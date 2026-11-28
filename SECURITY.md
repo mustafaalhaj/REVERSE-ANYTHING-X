@@ -16,3 +16,8 @@ Do not use this project to bypass DRM, licensing, authentication, encryption, an
 
 ## Reporting
 Do not disclose secrets or exploit details in public issues. Until a private reporting channel is configured, avoid submitting sensitive security reports publicly.
+
+
+## Third-party parser risk
+
+The deep-analysis adapter stages a copy of the input before invoking installed third-party parsers. Staging protects the original file from intentional modification by the orchestrator; it is not a sandbox. Malformed samples may exploit vulnerabilities in Ghidra, radare2, JADX, Apktool, ILSpy, or their runtimes. Use a disposable, isolated analysis environment for suspicious files.
