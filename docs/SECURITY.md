@@ -28,3 +28,8 @@ Do not publish secrets or exploitable details in public issues. Contact the repo
 ## Staged analysis is not a sandbox
 
 The deep-analysis adapter computes a SHA-256 hash and copies the input to an analysis-specific directory. It asks installed third-party tools to process that staged copy. This protects the original from intentional modification by the orchestrator, but it does not isolate parser processes from the operating system. Vulnerabilities in third-party parsers may still be exploitable by malformed input. Use a disposable VM or otherwise isolated machine for suspicious samples, and do not treat the approval flag as a safety guarantee.
+
+
+## Optional REA and model providers
+
+The core REVERSE ANYTHING X CLI does not upload target files. Optional REA integration may send code snippets or analysis context to the model provider configured in REA. This traffic is outside the core CLI's network controls. Review provider data policies before analysing private or proprietary samples.
