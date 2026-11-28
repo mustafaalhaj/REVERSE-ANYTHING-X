@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from omniverse.adapters import _command_for_batch, detect_target, is_managed_dotnet_pe
+from reverse_anything_x.adapters import _command_for_batch, detect_target, is_managed_dotnet_pe
 
 
 class AdapterDetectionTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class AdapterDetectionTests(unittest.TestCase):
             self.assertEqual(detect_target(target), "android-bundle")
 
     def test_windows_batch_wrapper_rejects_cmd_metacharacters(self):
-        with patch("omniverse.adapters.os.name", "nt"):
+        with patch("reverse_anything_x.adapters.os.name", "nt"):
             with self.assertRaises(ValueError):
                 _command_for_batch("jadx.bat", ["sample&evil.apk"])
             command = _command_for_batch(r"C:\Program Files (x86)\tool.bat", ["sample.apk"])
