@@ -6,6 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import __version__
 from .adapters import discover_tool, run_deep_analysis
 from .core import analyze_workspace, default_workspace, init_workspace
 
@@ -31,8 +32,8 @@ def positive_int(value: str) -> int:
         number = int(value)
     except ValueError as exc:
         raise argparse.ArgumentTypeError("must be an integer") from exc
-    if number < 1:
-        raise argparse.ArgumentTypeError("must be greater than zero")
+    if number < 1 or number > 86400:
+        raise argparse.ArgumentTypeError("must be between 1 and 86400 seconds")
     return number
 
 
@@ -98,6 +99,7 @@ def main():
         description="REVERSE ANYTHING X — local-first, multi-engine reverse-engineering toolkit",
         epilog="Read docs/USER_GUIDE.md and docs/ENGINE_SETUP.md before analysing unfamiliar artifacts.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     init = sub.add_parser("init-workspace", help="Create the separate analysis workspace")
