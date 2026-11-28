@@ -16,6 +16,7 @@ reverse-anything analyze
 | `01_INPUT_INVENTORY.csv` | Per-file path, size, extension, classification, SHA-256 and notes |
 | `02_FORMAT_AND_PLATFORM_REPORT.md` | Human-readable format/platform candidates |
 | `inventory_summary.json` | Machine-readable inventory totals |
+| `BINARY_METADATA.md` / `binary_metadata.json` | PE, ELF or Mach-O header/section metadata generated during deep analysis |
 | `BINARY_METADATA.md` | PE/ELF/Mach-O structural header summary for native binaries |
 | `binary_metadata.json` | Machine-readable binary header fields and section/architecture records |
 | `sqlite_*_schema.md` | SQLite schema objects and columns; no row values |
@@ -42,7 +43,10 @@ WORKSPACE/
             ├── input/                  # staged copy passed to engines
             ├── jadx/                   # when JADX is available
             ├── apktool/                # when Apktool is available
+            ├── BINARY_METADATA.md     # native format header report
+            ├── binary_metadata.json   # machine-readable native metadata
             ├── ghidra-project/         # when Ghidra is available
+            ├── ghidra-evidence/        # optional functions/symbols/strings CSVs
             ├── radare2/                # when radare2 is available
             ├── ilspy/                  # when ILSpy is available
             ├── BINARY_METADATA.md      # native binaries when the header parser succeeds
@@ -62,10 +66,10 @@ Only the folders for the selected artifact family are created. Missing engines a
 - `sha256`: fingerprint of the original file at analysis start.
 - `selected_adapters`: adapter names selected for this family.
 - `binary_metadata`: best-effort PE/ELF/Mach-O header summary; this is not full disassembly.
-- `results`: tool, status, command, output directory, return code, duration and detail.
+- `binary_metadata`: built-in header metadata for supported native binaries (empty for other target families).\n- `results`: tool, status, command, output directory, return code, duration and detail.
 - `safety`: workflow assertions about target execution, network access, original modification and staged-copy use.
 
-Treat the manifest as a record of what the orchestrator attempted. Review individual tool logs to validate the results. Ghidra CSV exports are generated only if the bundled post-script runs successfully; radare2 JSON extraction is best-effort and raw stdout is always retained.
+Treat the manifest as a record of what the orchestrator attempted. Review individual tool logs to validate the results. Ghidra's post-script exports functions, symbols and defined strings when the script is compatible with the installed Ghidra version. The built-in binary report is a header summary, not full disassembly or import-table reconstruction. Ghidra CSV exports are generated only if the bundled post-script runs successfully; radare2 JSON extraction is best-effort and raw stdout is always retained.
 
 ## 4. Recovery evidence levels
 
