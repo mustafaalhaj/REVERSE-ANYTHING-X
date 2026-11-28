@@ -31,7 +31,7 @@ Or connect a supported coding agent through REA's setup flow:
 npx rea-agents@latest setup
 ```
 
-Review the proposed configuration changes and approve them yourself. Setup registers REA's local MCP server and installs the matching investigation skill. Restart the coding agent when setup finishes.
+Review the proposed configuration changes and approve them yourself. Setup registers REA's local MCP server and installs the matching investigation skill. Restart the coding agent when setup finishes. If Windows PowerShell blocks the npm package-runner script, use `npx.cmd rea-agents@latest setup` (and `npm.cmd` for npm commands).
 
 REA supports multiple MCP-capable clients. See the official [REA FAQ](https://rea.tools/faq/) for the current client list, update and troubleshooting steps.
 
