@@ -13,10 +13,10 @@ from .core import analyze_workspace, default_workspace, init_workspace
 TOOLS = {
     "jadx": ("jadx", "jadx.bat"), "apktool": ("apktool", "apktool.bat"),
     "ghidra": ("analyzeHeadless", "analyzeHeadless.bat"), "radare2": ("r2",),
-    "ilspycmd": ("ilspycmd",), "dotnet": ("dotnet",), "git": ("git",),
+    "ilspycmd": ("ilspycmd",), "rea": ("rea", "rea.cmd"), "node": ("node",), "npm": ("npm", "npm.cmd"), "dotnet": ("dotnet",), "git": ("git",),
     "gh": ("gh",), "otool": ("otool",), "codesign": ("codesign",), "plutil": ("plutil",),
 }
-ENGINE_NAMES = {"jadx", "apktool", "ghidra", "radare2", "ilspycmd"}
+ENGINE_NAMES = {"jadx", "apktool", "ghidra", "radare2", "ilspycmd", "rea"}
 
 
 def locate(names):
@@ -70,7 +70,7 @@ def deep_analyze(args):
     if not args.approve:
         raise SystemExit("Static-analysis tools process untrusted files. Review the target and pass --approve to continue.")
     target = _validated_target(args.workspace, args.file)
-    report = run_deep_analysis(target, args.workspace, timeout=args.timeout)
+    report = run_deep_analysis(target, args.workspace, timeout=args.timeout,\n                               rea_function=args.rea_function, rea_provider=args.rea_provider)
     print(f"Detected target type: {report['target_type']}")
     print(f"SHA-256: {report['sha256']}")
     for item in report["results"]:
@@ -115,6 +115,8 @@ def main():
     deep.add_argument("--file", required=True, help="Path relative to WORKSPACE/INPUT")
     deep.add_argument("--approve", action="store_true", help="Approve local static-analysis tool processing")
     deep.add_argument("--timeout", type=positive_int, default=1800, help="Per-tool timeout in seconds")
+    deep.add_argument("--rea-function", help="Optionally ask REA to inspect a named native function/address")
+    deep.add_argument("--rea-provider", choices=("ghidra", "hopper", "ida"), default="ghidra", help="Native provider for optional REA function analysis")
 
     decompile = sub.add_parser("android-decompile", help="Compatibility command for APK decompilation")
     decompile.add_argument("--workspace", type=Path, default=default_workspace())
