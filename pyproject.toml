@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reverse-anything-x"
-version = "4.1.0"
+version = "4.2.0"
 description = "Local-first multi-engine reverse-engineering toolkit integrating Ghidra, radare2, JADX, Apktool, and ILSpy"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,3 +27,6 @@ omniverse = "omniverse.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+omniverse = ["ghidra_scripts/*.java"]
