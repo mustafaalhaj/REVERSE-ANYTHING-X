@@ -12,6 +12,7 @@
 - radare2 analysis output retention and best-effort JSON extraction.
 - Unified provenance-labelled evidence index that normalises Ghidra CSV and radare2 JSON facts into JSON/Markdown node records, including direct Ghidra call edges when exported.
 - JADX + Apktool APK workflows and ILSpy managed .NET workflow.
+- Optional REA CLI companion for Electron ASAR static analysis and targeted native-function investigation, with a generated agent handoff guide.
 - Optional REA CLI handoff and direct native-function / JavaScript ASAR workflows, with a documented MCP setup path.
 - Staged-copy analysis with input hashes checked before staging, after staging and after engine completion.
 - Symbolic-link path rejection and bounded-memory subprocess log streaming.
