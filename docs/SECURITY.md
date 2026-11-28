@@ -1,6 +1,6 @@
 # Security and Responsible Use
 
-OMNIVERSE is designed for local, authorised inspection. It is not a malware execution environment or an access-control bypass tool.
+REVERSE ANYTHING X is designed for local, authorised software inspection. It is not a malware execution environment or an access-control bypass tool.
 
 ## Safe defaults
 
