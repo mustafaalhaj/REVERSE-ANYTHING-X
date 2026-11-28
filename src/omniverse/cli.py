@@ -70,7 +70,8 @@ def deep_analyze(args):
     if not args.approve:
         raise SystemExit("Static-analysis tools process untrusted files. Review the target and pass --approve to continue.")
     target = _validated_target(args.workspace, args.file)
-    report = run_deep_analysis(target, args.workspace, timeout=args.timeout,\n                               rea_function=args.rea_function, rea_provider=args.rea_provider)
+    report = run_deep_analysis(target, args.workspace, timeout=args.timeout,
+                               rea_function=args.rea_function, rea_provider=args.rea_provider)
     print(f"Detected target type: {report['target_type']}")
     print(f"SHA-256: {report['sha256']}")
     for item in report["results"]:
