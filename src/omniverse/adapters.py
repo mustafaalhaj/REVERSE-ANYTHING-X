@@ -294,7 +294,7 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
         "analysis_root": str(root), "selected_adapters": selected, "binary_metadata": metadata,
         "results": [asdict(item) for item in results],
         "safety": {
-            "target_executed": False, "network_access": False, "input_modified": False,
+            "target_executed": False, "network_access": False, "input_modified": False, "input_unchanged": after == before,
             "tools_processed_staged_copy": True,
             "note": "The staged-copy workflow is not a sandbox. External parsers process untrusted input; use an isolated machine for suspicious samples.",
         },
