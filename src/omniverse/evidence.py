@@ -26,24 +26,26 @@ def _node(kind: str, name: str, address: str, source: str, source_file: str, det
 
 def _read_csv(path: Path, kind: str, source: str) -> list[dict[str, Any]]:
     nodes = []
-    if not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
-        return nodes
-    with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        for index, row in enumerate(csv.DictReader(stream)):
-            if index >= MAX_RECORDS:
-                break
-            if kind == "function":
-                name, address = row.get("name", ""), row.get("address", "")
-                details = {key: row.get(key) for key in ("body_bytes", "is_thunk", "is_external")}
-            elif kind == "symbol":
-                name, address = row.get("name", ""), row.get("address", "")
-                details = {key: row.get(key) for key in ("type", "source")}
-            else:
-                name, address = row.get("value", ""), row.get("address", "")
-                details = {}
-            nodes.append(_node(kind, name, address, source, path.name, details))
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
+            return nodes
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            for index, row in enumerate(csv.DictReader(stream)):
+                if index >= MAX_RECORDS:
+                    break
+                if kind == "function":
+                    name, address = row.get("name", ""), row.get("address", "")
+                    details = {key: row.get(key) for key in ("body_bytes", "is_thunk", "is_external")}
+                elif kind == "symbol":
+                    name, address = row.get("name", ""), row.get("address", "")
+                    details = {key: row.get(key) for key in ("type", "source")}
+                else:
+                    name, address = row.get("value", ""), row.get("address", "")
+                    details = {}
+                nodes.append(_node(kind, name, address, source, path.name, details))
+    except (OSError, UnicodeError, csv.Error):
+        return []
     return nodes
-
 
 def _read_radare(path: Path) -> list[dict[str, Any]]:
     if not path.is_file() or path.stat().st_size > MAX_JSON_BYTES:
