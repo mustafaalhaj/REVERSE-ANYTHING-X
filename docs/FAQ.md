@@ -28,6 +28,14 @@ The adapter could not locate its command-line executable through PATH or its sup
 
 The artifact family was identified, but an automated adapter for it is not part of this release. The roadmap records future work; it should not be mistaken for an existing feature.
 
+## Does the unified evidence index build a complete call graph?
+
+Not yet. It merges exported Ghidra CSV and radare2 JSON facts into a provenance-labelled index. It does not currently infer cross-references or call-graph edges, and each record must be validated in the original engine output.
+
+## What does native binary metadata include?
+
+The built-in parser reports selected PE, ELF and Mach-O header fields and section/architecture summaries. It is not a full disassembler and does not yet provide complete imports, exports, relocations or load-command analysis.
+
 ## Is a successful run proof of a complete analysis?
 
 No. A successful process exit only means the tool returned exit code zero. Review logs, output completeness, warnings and limitations.
