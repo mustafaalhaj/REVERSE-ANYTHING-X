@@ -10,7 +10,7 @@ MAX_RECORDS = 200_000
 MAX_JSON_BYTES = 64 * 1024 * 1024
 
 
-def _node(kind: str, name: str, address: str, source: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+def _node(kind: str, name: str, address: str, source: str, source_file: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
     identity = "|".join((kind, source, address, name)).encode("utf-8", "replace")
     return {
         "id": hashlib.sha256(identity).hexdigest()[:20],
@@ -18,6 +18,7 @@ def _node(kind: str, name: str, address: str, source: str, details: dict[str, An
         "name": name or "(unnamed)",
         "address": address or None,
         "source_engine": source,
+        "source_file": source_file,
         "confidence": "tool-derived",
         "details": details or {},
     }
@@ -40,7 +41,7 @@ def _read_csv(path: Path, kind: str, source: str) -> list[dict[str, Any]]:
             else:
                 name, address = row.get("value", ""), row.get("address", "")
                 details = {}
-            nodes.append(_node(kind, name, address, source, details))
+            nodes.append(_node(kind, name, address, source, path.name, details))
     return nodes
 
 
@@ -60,7 +61,7 @@ def _read_radare(path: Path) -> list[dict[str, Any]]:
             bin_info = value.get("bin")
             if isinstance(bin_info, dict):
                 name = str(bin_info.get("file") or bin_info.get("arch") or "binary")
-                nodes.append(_node("binary-info", name, "", "radare2", {
+                nodes.append(_node("binary-info", name, "", "radare2", path.name, {
                     key: bin_info.get(key) for key in ("arch", "bits", "baddr", "endian", "machine", "os")
                     if key in bin_info
                 }))
@@ -71,7 +72,7 @@ def _read_radare(path: Path) -> list[dict[str, Any]]:
                     offset = item.get("offset", item.get("addr", ""))
                     address = hex(offset) if isinstance(offset, int) else str(offset)
                     details = {key: item.get(key) for key in ("size", "nbbs", "nargs", "type") if key in item}
-                    nodes.append(_node("function", name, address, "radare2", details))
+                    nodes.append(_node("function", name, address, "radare2", path.name, details))
         if len(nodes) >= MAX_RECORDS:
             break
     return nodes[:MAX_RECORDS]
