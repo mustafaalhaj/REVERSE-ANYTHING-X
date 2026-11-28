@@ -172,13 +172,13 @@ reverse-anything analyze
 
 Reports are written to `WORKSPACE/ANALYSIS`; SHA-256 hashes are written to `WORKSPACE/LOGS`. The inventory command does not launch the application or modify the input files.
 
-The previous `omniverse` CLI command remains available as a compatibility alias. The Python import package also remains `omniverse` for compatibility with existing scripts.
+The canonical Python package is `reverse_anything_x`. The preferred commands are `reverse-anything` and `reverse-anything-x`.
 
 ## Workspace layout
 
 ```text
 ParentFolder/
-├── reverse-anything-x/          # Repository: CLI, skills, docs and tests
+├── reverse-anything-x/          # REVERSE ANYTHING X source repository
 └── WORKSPACE/                   # Created by "reverse-anything init-workspace"
     ├── INPUT/                   # Original samples — treated as read-only
     ├── ANALYSIS/                # Inventories, reports and optional decompiler output
@@ -234,7 +234,7 @@ reverse-anything android-decompile --file app.apk --approve-decompile
 
 Outputs go to a hash-qualified folder under `WORKSPACE/ANALYSIS/deep/`. The adapter stages a copy before invoking static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
 
-## Multi-engine deep analysis (4.2.0)
+## Multi-engine deep analysis (4.3.0)
 
 REVERSE ANYTHING X now has a real adapter layer inspired by the complementary strengths of Ghidra, radare2, JADX, Apktool and ILSpy. It does not reimplement those mature engines; it detects the artifact, selects the matching local tools, runs them with explicit approval, and organises the evidence in one analysis folder.
 
