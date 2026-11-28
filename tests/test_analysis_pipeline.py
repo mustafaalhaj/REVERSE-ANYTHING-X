@@ -66,6 +66,19 @@ class DeepAnalysisPipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_deep_analysis(target, workspace, timeout=0)
 
+    def test_symbolic_link_target_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, target = self.make_workspace(tmp, "sample.apk", b"APK")
+            outside = Path(tmp) / "outside.apk"
+            outside.write_bytes(b"APK")
+            link = workspace / "INPUT" / "linked.apk"
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic links are unavailable on this runner")
+            with self.assertRaises(ValueError):
+                run_deep_analysis(link, workspace)
+
     def test_target_outside_input_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp) / "WORKSPACE"
