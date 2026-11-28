@@ -116,6 +116,16 @@ reverse-anything deep-analyze --file managed.dll --approve
 
 Use `--timeout 3600` for a longer per-engine timeout when appropriate. Outputs are placed in a hash-qualified folder under `ANALYSIS/deep/`. The adapter records missing tools and unsupported formats rather than pretending the analysis succeeded. See [Analysis Reports](ANALYSIS_REPORTS.md) for the output map.
 
+### Native binary evidence
+
+For PE, ELF and Mach-O files, the built-in parser writes `BINARY_METADATA.md` and `binary_metadata.json` with header-level information. If Ghidra is installed, the bundled `RaxExport.java` post-script also attempts to export:
+
+- `ghidra-evidence/functions.csv` — function names, entry addresses, body sizes and flags.
+- `ghidra-evidence/symbols.csv` — symbol names, addresses, types and source labels.
+- `ghidra-evidence/strings.csv` — defined string data and addresses.
+
+These are static-analysis leads. Header metadata is not disassembly, and a missing CSV may mean Ghidra did not run the script successfully. Review the Ghidra logs before drawing conclusions.
+
 ## 6. Optional APK decompilation
 
 Install JADX and Apktool from their official distribution channels and add their CLI executables to PATH. Confirm `reverse-anything doctor` detects them. Then explicitly approve the static decompilation:
