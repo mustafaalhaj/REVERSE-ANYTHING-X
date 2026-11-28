@@ -28,8 +28,7 @@ omniverse = "reverse_anything_x.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["reverse_anything_x*", "omniverse*"]
+include = ["reverse_anything_x*"]
 
 [tool.setuptools.package-data]
 reverse_anything_x = ["ghidra_scripts/*.java"]
-omniverse = ["ghidra_scripts/*.java"]
