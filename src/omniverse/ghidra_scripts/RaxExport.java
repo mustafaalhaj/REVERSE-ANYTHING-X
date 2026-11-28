@@ -58,7 +58,7 @@ public class RaxExport extends GhidraScript {
         }
         int callCount = 0;
         try (BufferedWriter w = writer(new File(out, "call_edges.csv"))) {
-            w.write("source_name,source_address,callsite_address,target_name,target_address\\n");
+            w.write("source_name,source_address,callsite_address,target_name,target_address\n");
             FunctionIterator functions = currentProgram.getFunctionManager().getFunctions(true);
             while (functions.hasNext()) {
                 monitor.checkCancelled();
@@ -76,7 +76,7 @@ public class RaxExport extends GhidraScript {
                         if (target == null) continue;
                         w.write(csv(source.getName()) + "," + csv(source.getEntryPoint().toString()) + "," +
                             csv(instruction.getAddress().toString()) + "," + csv(target.getName()) + "," +
-                            csv(target.getEntryPoint().toString()) + "\\n");
+                            csv(target.getEntryPoint().toString()) + "\n");
                         callCount++;
                     }
                 }
