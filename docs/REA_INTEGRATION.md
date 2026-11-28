@@ -71,7 +71,7 @@ reverse-anything deep-analyze --file app.asar --approve
 This invokes REA's static application analysis workflow against the staged ASAR file. REA also supports extracted application directories when run directly:
 
 ```powershell
-rea analyze-javascript-application "C:\\Apps\\Example\\resources\\app.asar" --json
+rea analyze-javascript-application "C:\Apps\Example\resources\app.asar" --json
 ```
 
 REA can map modules, imports, IPC channels and source locations. See the official [JavaScript and Electron guide](https://rea.tools/guides/javascript/).
