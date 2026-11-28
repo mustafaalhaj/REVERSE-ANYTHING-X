@@ -291,6 +291,10 @@ The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the in
   <img src="docs/assets/evidence-graph.svg" alt="Unified evidence graph with Ghidra direct-call edges and radare2 facts" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/assets/rea-integration.svg" alt="REVERSE ANYTHING X and REA complementary analysis layers" width="100%">
+</p>
+
 See the [Engine Setup Guide](docs/ENGINE_SETUP.md) for specialist-tool installation, the [REA Integration Guide](docs/REA_INTEGRATION.md) for optional agent/MCP workflows, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
 
 ## Evidence and recovery levels
