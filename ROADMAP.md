@@ -7,7 +7,8 @@
 - Dependency-free ELF header inspection for class, endianness, architecture, entry point and header-table offsets/counts.
 - Thin and universal Mach-O header/architecture inspection with byte-order handling.
 - JSON and Markdown binary metadata reports.
-- Ghidra headless import with a bundled post-script that exports function, symbol and string evidence as CSV when the installed Ghidra supports the script.
+- Ghidra headless import with a bundled post-script that exports function, symbol, string and direct-call evidence as CSV when the installed Ghidra supports the script.
+- Unified evidence index that merges Ghidra/radare2 facts with provenance and Ghidra direct-call edges; other cross-reference types remain future work.
 - radare2 analysis output retention and best-effort JSON extraction.
 - Unified provenance-labelled evidence index that normalises Ghidra CSV and radare2 JSON facts into JSON/Markdown node records, including direct Ghidra call edges when exported.
 - JADX + Apktool APK workflows and ILSpy managed .NET workflow.
