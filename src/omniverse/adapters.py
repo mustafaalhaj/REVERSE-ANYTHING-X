@@ -58,6 +58,8 @@ def _tool_candidates(name: str) -> tuple[str, ...]:
         return ("ilspycmd.exe", "ilspycmd") if windows else ("ilspycmd",)
     if name == "radare2":
         return ("r2.exe", "r2") if windows else ("r2",)
+    if name == "rea":
+        return ("rea.cmd", "rea.exe", "rea") if windows else ("rea",)
     return (name,)
 
 
@@ -130,7 +132,7 @@ def detect_target(path: Path) -> str:
         return "java-archive"
     if ext in {".so", ".dylib", ".o", ".a"}:
         return "native-library"
-    if ext in {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css", ".map"}:
+    if ext in {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css", ".map", ".asar"}:
         return "web-source"
     return "unknown"
 
@@ -223,10 +225,12 @@ def _run_radare2(executable: str, staged: Path, root: Path, timeout: int) -> Too
     return result
 
 
-def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dict:
+def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,\n                      rea_function: str | None = None, rea_provider: str = "ghidra") -> dict:
     """Run selected local static engines against a verified staged copy under ANALYSIS."""
     if timeout < 1 or timeout > 86400:
         raise ValueError("timeout must be between 1 and 86400 seconds")
+    if rea_provider not in {"ghidra", "hopper", "ida"}:
+        raise ValueError("REA provider must be one of: ghidra, hopper, ida")
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
     candidate = Path(os.path.abspath(target.expanduser()))
@@ -307,10 +311,67 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
         results.append(_not_implemented(kind, root, "IPA is detected; dedicated automated extraction and Mach-O correlation are planned."))
     elif kind == "java-archive":
         results.append(_not_implemented(kind, root, "JAR/WAR/EAR are detected; dedicated archive and bytecode indexing is planned."))
+    elif kind == "web-source" and target.suffix.lower() == ".asar":
+        selected = ["rea"]
+        rea = discover_tool("rea")
+        if rea:
+            results.append(_run("rea", rea, ["analyze-javascript-application", str(staged), "--json"], root / "rea", timeout))
+        else:
+            results.append(_missing("rea", root / "rea", "Install REA CLI and Node.js; see docs/REA_INTEGRATION.md."))
     elif kind == "web-source":
-        results.append(_not_implemented("web-static", root, "Dependency, route and source-map graph extraction is planned; no network access was performed."))
+        results.append(_not_implemented("web-static", root, "Single source files are inventoried only; REA JavaScript analysis expects an application directory or ASAR archive."))
     else:
         results.append(_not_implemented("format-detection", root, "Unknown format; no external engine was launched."))
+
+    if rea_function:
+        if kind not in {"native-pe", "native-elf", "native-macho", "native-library"}:
+            raise ValueError("--rea-function is currently supported for native PE/ELF/Mach-O binaries only.")
+        rea = discover_tool("rea")
+        if rea:
+            results.append(_run("rea", rea, ["function", str(staged), rea_function,
+                                             "--provider", rea_provider, "--json"], root / "rea-function", timeout))
+            if "rea" not in selected:
+                selected.append("rea")
+        else:
+            results.append(_missing("rea", root / "rea-function", "Install the REA CLI; see docs/REA_INTEGRATION.md."))
+
+    handoff_lines = [
+        "# Optional REA Agent Handoff", "",
+        f"- Target type: **{kind}**",
+        f"- Staged target: `{staged}`",
+        "- REA is an optional companion MCP/CLI agent, not a bundled dependency.",
+        "- It analyses locally; its model provider receives the results according to that provider's data policy.",
+        "",
+    ]
+    if kind in {"native-pe", "native-elf", "native-macho", "native-library"}:
+        handoff_lines += [
+            "## Native investigation",
+            "",
+            "Install and configure REA, then choose a function name or address from the Ghidra exports or your own inspection.",
+            "",
+            f'`rea function "{staged}" FUNCTION_OR_ADDRESS --provider {rea_provider} --json`',
+            "",
+            "Suggested agent prompt:",
+            "",
+            f'Use REA to inspect `{staged}`. Start with a binary overview, list candidate functions and strings, then trace one behaviour through callers, callees, pseudocode, assembly and referenced constants. Cite exact addresses and distinguish tool output from inference. Do not execute the target.',
+        ]
+    elif kind == "web-source" and target.suffix.lower() == ".asar":
+        handoff_lines += [
+            "## JavaScript / Electron investigation",
+            "",
+            f'`rea analyze-javascript-application "{staged}" --json`',
+            "",
+            "Suggested agent prompt:",
+            "",
+            f'Use REA to map modules, imports, IPC channels and source locations in `{staged}`. Trace one user-visible feature end to end and cite the exact source locations. Do not launch the application.',
+        ]
+    else:
+        handoff_lines += [
+            "## Companion investigation",
+            "",
+            "Use the REA MCP server with the original target path and a focused question. Select a workflow supported by the installed REA release and provider.",
+        ]
+    (root / "REA_HANDOFF.md").write_text("\\n".join(handoff_lines) + "\\n", encoding="utf-8")
 
     evidence_index = build_evidence_index(root)
     after = sha256_file(target)
