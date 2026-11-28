@@ -18,7 +18,7 @@ keywords = [
   "static-analysis", "decompilation", "source-recovery", "software-reconstruction",
   "android-apk", "binary-analysis", "dotnet", "ios-analysis", "sqlite", "web-analysis",
   "ai-agent", "agent-skills", "python", "local-first", "ghidra", "radare2", "jadx",
-  "apktool", "ilspy", "native-binary-analysis", "multi-engine-analysis"
+  "apktool", "ilspy", "rea", "electron-asar", "evidence-graph", "mcp", "native-binary-analysis", "multi-engine-analysis"
 ]
 
 [project.scripts]
