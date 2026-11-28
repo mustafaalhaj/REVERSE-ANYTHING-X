@@ -232,6 +232,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800,
         raise ValueError("timeout must be between 1 and 86400 seconds")
     if rea_provider not in {"ghidra", "hopper", "ida"}:
         raise ValueError("REA provider must be one of: ghidra, hopper, ida")
+    if rea_function is not None and (not rea_function.strip() or rea_function.startswith("-") or any(ch in rea_function for ch in "\\r\\n")):
+        raise ValueError("REA function must be a non-empty function name or address, not a CLI option or multiline value.")
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
     candidate = Path(os.path.abspath(target.expanduser()))
