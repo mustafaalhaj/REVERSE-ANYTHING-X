@@ -70,26 +70,35 @@ def sha256_file(path: Path) -> str:
 
 
 def is_managed_dotnet_pe(path: Path) -> bool:
-    """Best-effort PE CLI data-directory check; never loads the target."""
+    """Best-effort PE CLI data-directory check; never loads or executes the target."""
     try:
         with path.open("rb") as stream:
             data = stream.read(2 * 1024 * 1024)
         if len(data) < 0x40 or data[:2] != b"MZ":
             return False
         pe = int.from_bytes(data[0x3C:0x40], "little")
-        if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\0\0":
+        if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\\0\\0":
             return False
+        optional_size = int.from_bytes(data[pe + 20:pe + 22], "little")
         opt = pe + 24
         magic = int.from_bytes(data[opt:opt + 2], "little")
-        directory_offset = 96 if magic == 0x10B else 112 if magic == 0x20B else None
-        if directory_offset is None:
+        if magic == 0x10B:
+            count_offset, directory_offset = 92, 96
+        elif magic == 0x20B:
+            count_offset, directory_offset = 108, 112
+        else:
+            return False
+        if optional_size < directory_offset + 15 * 8 or opt + optional_size > len(data):
+            return False
+        directory_count = int.from_bytes(data[opt + count_offset:opt + count_offset + 4], "little")
+        if directory_count <= 14:
             return False
         entry = opt + directory_offset + 14 * 8
-        return (int.from_bytes(data[entry:entry + 4], "little") != 0 and
-                int.from_bytes(data[entry + 4:entry + 8], "little") != 0)
+        rva = int.from_bytes(data[entry:entry + 4], "little")
+        size = int.from_bytes(data[entry + 4:entry + 8], "little")
+        return rva != 0 and size != 0
     except (OSError, ValueError, IndexError):
         return False
-
 
 def detect_target(path: Path) -> str:
     """Classify by signature first, using extension only for package/source hints."""
