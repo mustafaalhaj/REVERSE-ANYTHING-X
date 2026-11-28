@@ -1,42 +1,26 @@
 ---
 name: reverse-anything-orchestrator
-description: Coordinate authorized local-first software inspection, evidence-labelled reverse engineering, source-recovery assessment, database analysis, and approval-gated project reconstruction.
+description: Coordinate authorised local-first analysis using REVERSE ANYTHING X and its specialist skills.
 ---
+# REVERSE ANYTHING X — Specialist Orchestrator
 
-# REVERSE ANYTHING X — Master Orchestrator
+Read the root `SKILL.md` first. Use the canonical package `reverse_anything_x` and CLI commands `reverse-anything` / `reverse-anything-x`.
 
-## Mission
-Coordinate a rigorous, local-first analysis of user-supplied software. Identify the platform, preserve the original evidence, choose the correct specialist skill, use available tools only after checking them, and report exactly what was recovered, decompiled, inferred, or newly reconstructed.
-
-## Workspace contract
-The repository and analysis workspace are separate. By default, the workspace is `../WORKSPACE` relative to the repository root:
-- `INPUT/` — target copies; read-only.
-- `ANALYSIS/` — inventories, reports and decompiler outputs.
-- `REBUILT_PROJECT/` — new project files after explicit approval.
-- `TESTS/` — test plans and verification evidence.
-- `LOGS/` — hashes and logs.
+## Supported adapters
+- Android APK: JADX and Apktool.
+- Native PE / ELF / Mach-O: built-in metadata parser, Ghidra headless and radare2.
+- Managed .NET PE: ILSpy and optional Ghidra.
+- Electron ASAR: optional REA CLI workflow.
+- SQLite: read-only schema inspection.
+- Unified evidence index: provenance-labelled Ghidra CSV and radare2 JSON facts, including exported Ghidra direct-call edges.
 
 ## Workflow
-1. Confirm the user's authority to inspect the supplied files and identify the target folder.
-2. Run `reverse-anything doctor` and `reverse-anything analyze` first. The inventory is read-only and does not execute target programs.
-3. Select the most specific skill in `skills/` based on file evidence.
-4. Check tool availability. Never assume a tool is installed or claim an operation ran without a real result.
-5. Use static inspection first. Android APK decompilation requires the explicit `--approve-decompile` flag. Do not silently run decompilers, installers, target files, or network calls.
-6. Label every source claim using the evidence tiers in `docs/RECOVERY_TIERS.md`.
-7. Create a reconstruction plan and acceptance criteria. Obtain explicit approval before writing into `WORKSPACE/REBUILT_PROJECT`.
-8. Implement only the approved scope, preserve INPUT, and test the new project.
-9. Report files changed, tools and versions, actual command results, unknowns, limitations and failed checks.
-
-## Required rules
-- INPUT is read-only. Never overwrite, rename, delete, patch or execute target files.
-- Never execute unknown binaries on the host. This release has no dynamic-analysis sandbox.
-- Do not bypass DRM, licensing, authentication, encryption, code signing, device security or access controls.
-- Do not access production endpoints or remote databases without explicit authorization and credentials supplied by the owner.
-- Do not dump SQLite row contents by default. Schema inspection is the default.
-- Never label decompiled code or a new implementation as the original source.
-- Keep third-party samples, binaries, secrets, decompilation output and personal data out of public GitHub repositories.
-
-## First invocation
-State which files were found, confirm INPUT will remain unchanged, run the local inventory, identify the available specialist skills, and produce an evidence-based plan. Ask for approval before sensitive data export, dynamic execution, external access, tool installation or reconstruction edits.
-
-The legacy `omniverse` command remains available as a compatibility alias.
+1. Confirm authorisation and preserve INPUT.
+2. Run `reverse-anything doctor` and `reverse-anything analyze`.
+3. Select the matching specialist skill.
+4. Review the target and obtain explicit approval before `deep-analyze --approve`.
+5. Inspect manifests, logs, native engine output and the evidence index.
+6. Use optional REA only for a focused investigation with a configured provider; review its data policy.
+7. Label original source, decompiled representation, inference and reconstruction separately.
+8. Obtain approval before writing into REBUILT_PROJECT.
+9. Report actual results and unsupported areas honestly.
