@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from .core import default_workspace, init_workspace, analyze_workspace
-from .adapters import run_deep_analysis, discover_tool, detect_target
+from .adapters import run_deep_analysis, discover_tool
 
 TOOLS = {
     "jadx": ("jadx", "jadx.bat"), "apktool": ("apktool", "apktool.bat"),
@@ -29,7 +29,7 @@ def locate(names):
 def do_doctor():
     print(f"REVERSE ANYTHING X 4.1.0 | Python {sys.version.split()[0]}")
     for name, candidates in TOOLS.items():
-        found = locate(candidates)
+        found = discover_tool(name) if name in {"jadx", "apktool", "ghidra", "radare2", "ilspycmd"} else locate(candidates)
         print(f"{name:12} {found if found else 'NOT FOUND'}")
     print("Detection only: FOUND does not prove a tool supports every target artifact.")
 
