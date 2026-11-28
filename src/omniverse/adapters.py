@@ -177,7 +177,7 @@ def _run_ghidra(executable: str, staged: Path, root: Path, safe_stem: str, timeo
 def _run_radare2(executable: str, staged: Path, root: Path, timeout: int) -> ToolResult:
     out = root / "radare2"
     result = _run("radare2", executable,
-                  ["-A", "-q", "-c", "iI;ij;aflj;q", str(staged)], out, timeout)
+                  ["-A", "-q", "-c", "ij;aflj;q", str(staged)], out, timeout)
     stdout = out / "stdout.log"
     if result.status == "success" and stdout.is_file():
         raw = stdout.read_text(encoding="utf-8", errors="replace")
@@ -225,7 +225,8 @@ def run_deep_analysis(target: Path, workspace: Path, timeout: int = 1800) -> dic
     before = sha256_file(target)
     kind = detect_target(target)
     safe_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.stem)[:48] or "target"
-    root = workspace / "ANALYSIS" / "deep" / f"{safe_stem}_{before[:12]}"
+    safe_label = re.sub(r"[^A-Za-z0-9_.-]+", "_", target.name)[:60] or "target"
+    root = workspace / "ANALYSIS" / "deep" / f"{safe_label}_{before[:12]}"
     staged_dir = root / "input"
     staged_dir.mkdir(parents=True, exist_ok=True)
     staged = staged_dir / target.name
