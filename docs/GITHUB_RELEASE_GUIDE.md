@@ -1,26 +1,36 @@
-# REVERSE ANYTHING X — Repository Setup and Release Guide
+# REVERSE ANYTHING X — Release Guide
 
 ## Canonical metadata
 
-- **Project name:** REVERSE ANYTHING X
-- **Recommended repository name:** `reverse-anything-x`
-- **Description:** `Local-first multi-engine toolkit for authorised static analysis, decompilation workflows, provenance-labelled evidence indexing, and evidence-driven reconstruction.`
-- **Topics:** use the list in [KEYWORDS_AND_DISCOVERY.md](KEYWORDS_AND_DISCOVERY.md).
+- **Project:** REVERSE ANYTHING X
+- **Repository:** https://github.com/mustafaalhaj/REVERSE-ANYTHING-X
+- **Python distribution:** `reverse-anything-x`
+- **Package version source:** `src/reverse_anything_x/__init__.py`
+- **CLI:** `reverse-anything` / `reverse-anything-x`
 
-## GitHub repository rename
+## Pre-release checklist
 
-The current repository URL remains `mustafaalhaj/omniverse-infinity-x` because the connected GitHub integration does not expose repository-settings rename. An owner/admin can rename it through **Settings → General → Repository name** to `reverse-anything-x`. Then update local Git remotes:
+1. Confirm the intended version in `src/reverse_anything_x/__init__.py`.
+2. Update `CHANGELOG.md` and `ROADMAP.md` with implemented changes only.
+3. Run `python -m unittest discover -s tests -v`.
+4. Run `python -m compileall -q src`.
+5. Build and inspect the wheel and source distribution in a clean environment.
+6. Confirm the installed distribution version matches `reverse-anything --version`.
+7. Review `git status` and staged changes.
+8. Exclude WORKSPACE contents, target binaries, decompiler output, databases, secrets and personal data.
+9. Verify all SVG assets and repository links.
+10. Confirm the GitHub Actions matrix is green on the exact release commit.
+
+## Create a GitHub release
+
+After all checks pass, create a tag matching the package version (for example `v4.3.0`) and publish release notes from the matching changelog section. Do not publish a release merely because a version string exists; the tag, built artifacts, tests and changelog must all refer to the same commit.
+
+## Installation verification
 
 ```powershell
-git remote set-url origin https://github.com/mustafaalhaj/reverse-anything-x.git
+python -m pip install .
+reverse-anything --version
+reverse-anything doctor
 ```
 
-## Release checklist
-
-1. Run `python -m unittest discover -s tests -v`.
-2. Run `python -m compileall -q src`.
-3. Check `git status` and staged changes.
-4. Exclude WORKSPACE contents, target binaries, decompiler outputs, secrets, databases and personal data.
-5. Confirm package version, CLI version, changelog and README agree.
-6. Verify all README and documentation SVGs render.
-7. Publish a GitHub Release only after CI passes on the target commit.
+Install Ghidra, radare2, JADX, Apktool, ILSpy and optional REA separately according to [ENGINE_SETUP.md](ENGINE_SETUP.md). These external engines are not bundled in the Python package.
