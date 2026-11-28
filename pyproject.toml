@@ -4,42 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reverse-anything-x"
-version = "4.0.1"
-description = "Local-first software reverse-engineering toolkit for authorized analysis, source-recovery assessment, and evidence-driven reconstruction"
+version = "4.1.0"
+description = "Local-first multi-engine reverse-engineering toolkit integrating Ghidra, radare2, JADX, Apktool, and ILSpy"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = []
 keywords = [
-  "reverse-engineering",
-  "reverse-engineering-tools",
-  "reverse-engineering-framework",
-  "application-analysis",
-  "software-forensics",
-  "binary-inspection",
-  "executable-analysis",
-  "apk-decompiler",
-  "android-analysis",
-  "legacy-software",
-  "code-reconstruction",
-  "source-code-analysis",
-  "static-code-analysis",
-  "digital-forensics",
-  "software-analysis",
-  "static-analysis",
-  "decompilation",
-  "source-recovery",
-  "software-reconstruction",
-  "android-apk",
-  "binary-analysis",
-  "dotnet",
-  "ios-analysis",
-  "sqlite",
-  "web-analysis",
-  "ai-agent",
-  "agent-skills",
-  "python",
-  "local-first"
+  "reverse-engineering", "reverse-engineering-tools", "reverse-engineering-framework",
+  "application-analysis", "software-forensics", "binary-inspection", "executable-analysis",
+  "apk-decompiler", "android-analysis", "legacy-software", "code-reconstruction",
+  "source-code-analysis", "static-code-analysis", "digital-forensics", "software-analysis",
+  "static-analysis", "decompilation", "source-recovery", "software-reconstruction",
+  "android-apk", "binary-analysis", "dotnet", "ios-analysis", "sqlite", "web-analysis",
+  "ai-agent", "agent-skills", "python", "local-first", "ghidra", "radare2", "jadx",
+  "apktool", "ilspy", "native-binary-analysis", "multi-engine-analysis"
 ]
 
 [project.scripts]
