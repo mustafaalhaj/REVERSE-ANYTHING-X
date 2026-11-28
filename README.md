@@ -30,10 +30,10 @@ The project is designed for practical software analysis across Android, iOS/macO
 | File-format and platform classification | Included | Extension and file-signature heuristics |
 | ZIP-compatible package listing | Included | Lists entries without extracting archive contents during inventory |
 | SQLite schema inspection | Included | Read-only; does not export database row contents |
-| Android APK static decompilation | Optional adapter | Uses locally installed JADX and/or Apktool after explicit approval |
+| Android APK static decompilation | Implemented adapter | Runs locally installed JADX and/or Apktool after explicit approval |
 | iOS/macOS analysis | Specialist skill | Guided inspection of app bundles, plist files, frameworks and symbols |
-| Windows/.NET analysis | Specialist skill | Guided PE and managed-assembly inspection |
-| Native binary analysis | Specialist skill | Static-analysis workflow for native executable formats |
+| Windows/.NET analysis | Implemented adapter | Detects managed PE candidates and invokes locally installed ILSpy; optional Ghidra cross-inspection |
+| Native binary analysis | Implemented adapters | Invokes locally installed Ghidra headless and radare2 for native PE, ELF, Mach-O and library candidates |
 | Web application analysis | Specialist skill | Analysis of supplied source files, bundles, source maps and manifests |
 | Project reconstruction planning | Included | Evidence-based plan for a separate, new implementation |
 | Dynamic sandbox / malware lab | Not included | Unknown target files are never executed by the current release |
@@ -113,8 +113,8 @@ REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis wo
 
 - **Android:** APK inventory and an optional approved static decompilation route using JADX and/or Apktool. The adapter currently accepts APK files; AAB processing is not implemented.
 - **Apple platforms:** the iOS/macOS specialist skill guides examination of supplied IPA or app-bundle contents, property lists, frameworks, and symbols. Automated IPA decompilation is not currently included.
-- **Windows and .NET:** the Windows/.NET skill guides PE and managed-assembly triage. A built-in ILSpy integration is not currently included.
-- **Native executables:** the native-binary skill helps plan static inspection and identify useful local tools. Automated Ghidra project creation is not currently included.
+- **Windows and .NET:** the adapter performs a best-effort managed PE check and can invoke locally installed ILSpy for project-style decompilation; Ghidra is available as an optional cross-inspection engine.
+- **Native executables:** the adapter can create a Ghidra headless project and run radare2 analysis when those tools are installed locally. It records command output and status; detailed cross-engine graph correlation is still planned.
 - **Web applications:** the web skill organises supplied source, bundles, source maps, manifests, and assets. It does not crawl a live website or contact remote services.
 - **Databases:** the CLI can inspect SQLite schema in read-only mode. It does not dump application records, passwords, tokens, or personal data.
 
@@ -233,6 +233,41 @@ reverse-anything android-decompile --file app.apk --approve-decompile
 ```
 
 Outputs go to `WORKSPACE/ANALYSIS/decompiled/<apk-name>/`. The adapter uses static tools; it does not install or launch the APK. JADX typically produces Java-like decompiled representations; Apktool decodes resources, manifest and Smali. Neither guarantees exact original Java/Kotlin source. AAB and IPA decompilation are not implemented by this adapter.
+
+## Multi-engine deep analysis (4.1.0)
+
+REVERSE ANYTHING X now has a real adapter layer inspired by the complementary strengths of Ghidra, radare2, JADX, Apktool and ILSpy. It does not reimplement those mature engines; it detects the artifact, selects the matching local tools, runs them with explicit approval, and organises the evidence in one analysis folder.
+
+| Target | Engines | Current integration |
+|---|---|---|
+| Android APK | JADX + Apktool | Java-like decompilation plus resources, manifest and Smali decoding |
+| Native PE / ELF / Mach-O | Ghidra headless + radare2 | Ghidra project import/analysis and radare2 information/function analysis |
+| Managed .NET PE | ILSpy + optional Ghidra | Project-style decompilation and optional cross-inspection |
+| Web source/bundles | Built-in inventory | Detailed dependency/source-map graph extraction is planned |
+| iOS IPA / AAB | Not yet automated | Detection/planning only; dedicated adapters are future work |
+
+Install the tools you want to use separately from their official projects. REVERSE ANYTHING X does not silently download or install third-party binaries.
+
+```powershell
+# Detect installed engines
+reverse-anything doctor
+
+# Inventory the target folder first
+reverse-anything analyze
+
+# Run matching engines on an APK (after reviewing it)
+reverse-anything deep-analyze --file app.apk --approve
+
+# Run matching engines on a Windows executable or native binary
+reverse-anything deep-analyze --file sample.exe --approve
+
+# Increase the per-engine timeout when needed
+reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
+```
+
+The target must be inside `WORKSPACE/INPUT`. Results are stored under `WORKSPACE/ANALYSIS/deep/<target-name>/`, including `DEEP_ANALYSIS_REPORT.md`, `analysis_manifest.json`, engine logs and generated tool projects/output. The separate `android-decompile` command remains available for the original APK-only workflow.
+
+**Important:** this release is an orchestration layer, not a replacement for the engines themselves. Ghidra/radare2/ILSpy/JADX/Apktool must be installed and configured on the local machine. Tool output is a derived representation, not proof of original source recovery. The target is not launched by this workflow; nevertheless, parsers process untrusted files, so only analyse artifacts you are authorised to inspect and use an isolated machine for suspicious samples. iOS, AAB, dynamic debugging, automated call-graph fusion, and an AI reasoning agent are not yet implemented.
 
 ## Evidence and recovery levels
 
