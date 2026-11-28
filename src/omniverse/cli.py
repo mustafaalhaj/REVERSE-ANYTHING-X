@@ -15,7 +15,7 @@ def locate(names):
     return None
 
 def do_doctor():
-    print(f"OMNIVERSE INFINITY X 4.0.0 | Python {sys.version.split()[0]}")
+    print(f"REVERSE ANYTHING X 4.0.1 | Python {sys.version.split()[0]}")
     for name, candidates in TOOLS.items():
         found = locate(candidates)
         print(f"{name:12} {found if found else 'NOT FOUND'}")
@@ -52,7 +52,7 @@ def android_decompile(args):
     print("\n".join(results)); print(f"Output: {out}")
 
 def main():
-    p=argparse.ArgumentParser(prog="omniverse", description="OMNIVERSE INFINITY X local inspection CLI")
+    p=argparse.ArgumentParser(prog="reverse-anything", description="REVERSE ANYTHING X — local-first software reverse-engineering toolkit")
     s=p.add_subparsers(dest="cmd", required=True)
     i=s.add_parser("init-workspace"); i.add_argument("--path", type=Path, default=default_workspace())
     s.add_parser("doctor")
