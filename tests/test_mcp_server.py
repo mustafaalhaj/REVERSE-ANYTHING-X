@@ -28,7 +28,7 @@ class MCPServerTests(unittest.TestCase):
             self.assertEqual(created["workspace"], str(workspace.resolve()))
             (workspace / "INPUT" / "sample.txt").write_text("hello", encoding="utf-8")
             summary = mcp_server.rax_inventory(str(workspace))
-            self.assertEqual(summary["file_count"], 1)
+            self.assertEqual(summary["file_count"], 2)  # includes the workspace guidance note
 
     def test_deep_analysis_requires_explicit_approval(self):
         with self.assertRaisesRegex(ValueError, "approved=true"):
