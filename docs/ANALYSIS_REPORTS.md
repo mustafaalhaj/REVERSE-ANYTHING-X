@@ -44,6 +44,10 @@ WORKSPACE/
             ├── apktool/                # when Apktool is available
             ├── ghidra-project/         # when Ghidra is available
             ├── ghidra-evidence/        # optional functions/symbols/strings CSVs
+            ├── BINARY_METADATA.md     # native binary header summary, when parseable
+            ├── binary_metadata.json
+            ├── EVIDENCE_INDEX.md      # normalized tool-derived facts
+            ├── evidence_index.json
             ├── radare2/                # when radare2 is available
             ├── ilspy/                  # when ILSpy is available
             ├── analysis_manifest.json
@@ -63,7 +67,7 @@ Only the folders for the selected artifact family are created. Missing engines a
 - `results`: tool, status, command, output directory, return code, duration and detail.
 - `safety`: workflow assertions about target execution, network access, original modification and staged-copy use.
 
-The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw stdout and stderr logs are always retained.
+The built-in binary report is a header summary, not full disassembly. Ghidra's post-script attempts to export functions, symbols and defined strings when compatible with the installed Ghidra version. radare2 JSON extraction is best-effort; raw stdout and stderr logs are always retained. The evidence index merges available CSV/JSON facts and records their source engine. It does not yet infer cross-reference edges or call graphs.
 
 ## 4. Recovery evidence levels
 
