@@ -44,7 +44,7 @@ def make_elf():
 
 def make_macho():
     data = bytearray(32)
-    data[:4] = b"\xfe\xed\xfa\xcf"
+    data[:4] = b"\xcf\xfa\xed\xfe"
     data[4:8] = (0x01000007).to_bytes(4, "little")
     data[12:16] = (2).to_bytes(4, "little")
     data[16:20] = (0).to_bytes(4, "little")
