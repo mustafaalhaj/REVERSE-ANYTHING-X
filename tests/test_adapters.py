@@ -24,6 +24,12 @@ class AdapterDetectionTests(unittest.TestCase):
             target.write_bytes(b"not-executed")
             self.assertEqual(detect_target(target), "android")
 
+    def test_detects_aab_but_marks_it_as_android_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "sample.aab"
+            target.write_bytes(b"not-executed")
+            self.assertEqual(detect_target(target), "android-bundle")
+
     def test_rejects_non_pe_as_managed(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "sample.exe"
