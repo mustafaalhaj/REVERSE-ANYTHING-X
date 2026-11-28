@@ -37,7 +37,7 @@ def positive_int(value: str) -> int:
 
 
 def do_doctor():
-    print(f"REVERSE ANYTHING X 4.1.0 | Python {sys.version.split()[0]}")
+    print(f"REVERSE ANYTHING X 4.2.0 | Python {sys.version.split()[0]}")
     for name, candidates in TOOLS.items():
         found = discover_tool(name) if name in ENGINE_NAMES else locate(candidates)
         print(f"{name:12} {found if found else 'NOT FOUND'}")
@@ -48,7 +48,18 @@ def do_doctor():
 def _validated_target(workspace: Path, relative_file: str) -> Path:
     workspace = workspace.expanduser().resolve()
     input_root = (workspace / "INPUT").resolve()
-    target = (input_root / relative_file).resolve()
+    candidate = input_root / relative_file
+    try:
+        lexical = Path(os.path.abspath(candidate))
+        relative = lexical.relative_to(input_root)
+    except ValueError:
+        raise SystemExit("The target must be inside WORKSPACE/INPUT.")
+    cursor = input_root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise SystemExit("Symbolic links are not accepted as analysis targets.")
+    target = candidate.resolve()
     if input_root not in target.parents or not target.is_file():
         raise SystemExit("The target must be an existing file inside WORKSPACE/INPUT.")
     return target
