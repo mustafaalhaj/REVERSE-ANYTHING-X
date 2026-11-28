@@ -18,7 +18,7 @@
   <img alt="CI" src="https://github.com/mustafaalhaj/REVERSE-ANYTHING-X/actions/workflows/tests.yml/badge.svg">
 </p>
 
-**REVERSE ANYTHING X** is a local-first software reverse-engineering toolkit that combines a Python CLI with specialist AI-agent skills. It helps developers inspect software they own or are authorised to analyse, understand application structure, assess what source material can be recovered, and plan a clean reconstruction based on verifiable evidence.
+**REVERSE ANYTHING X** is an AI-first, MCP-native reverse-engineering toolkit. It exposes a programmable tool interface that lets MCP-compatible AI agents call its local analysis pipeline, while specialist engines such as Ghidra, radare2, JADX, Apktool and ILSpy provide the underlying analysis. A Python CLI and specialist agent skills remain available as complementary interfaces.
 
 The project is designed for practical software analysis across Android, iOS/macOS, Windows/.NET, native binaries, web applications, and local databases. Actual automation depends on the artifact type and the tools installed on the user's machine; the current release does not provide a universal decompiler.
 
@@ -37,7 +37,7 @@ The project is designed for practical software analysis across Android, iOS/macO
 | Windows/.NET analysis | Implemented adapter | Detects managed PE candidates and invokes locally installed ILSpy; optional Ghidra cross-inspection |
 | Native binary analysis | Implemented adapters | Built-in PE/ELF/Mach-O header metadata plus local Ghidra headless and radare2 analysis |
 | Unified evidence index | Implemented foundation | Normalises Ghidra CSV and radare2 JSON facts with provenance and Ghidra direct-call edges |
-| Optional REA companion | Optional local adapter | REA CLI handoff for Electron ASAR analysis and targeted native-function investigation when configured |
+| MCP server for AI agents | Implemented optional interface | Exposes status, workspace setup, inventory, approval-gated static analysis and report reading to MCP-compatible clients |\n| Optional REA companion | Optional local adapter | REA CLI handoff for Electron ASAR analysis and targeted native-function investigation when configured |
 | Web application analysis | Specialist skill | Analysis of supplied source files, bundles, source maps and manifests |
 | Project reconstruction planning | Included | Evidence-based plan for a separate, new implementation |
 | Dynamic sandbox / malware lab | Not included | Unknown target files are never executed by the current release |
@@ -103,11 +103,11 @@ The current release is primarily a static-analysis and workflow toolkit. It is n
 
 ## Detailed capability map
 
-REVERSE ANYTHING X is both a command-line utility and an AI-assisted analysis workflow. These two parts have different responsibilities:
+REVERSE ANYTHING X is an AI-first analysis toolkit with MCP as its agent-facing interface. The CLI remains useful for direct human operation; specialist skills guide reasoning, and external engines perform the specialised analysis.
 
 | Layer | Responsibility | What it does not imply |
 |---|---|---|
-| Python CLI | Creates the workspace, inventories files, hashes inputs, detects formats, checks local tools, inspects SQLite schema, and orchestrates approved local analysis adapters | It is not a full reverse-engineering suite by itself |
+| MCP server | Exposes status, inventory, approval-gated analysis and report-reading tools to MCP-compatible agents | It is a local tool interface, not a hosted multi-tenant service |\n| Python CLI | Creates the workspace, inventories files, hashes inputs, detects formats, checks local tools, inspects SQLite schema, and orchestrates approved local analysis adapters | It is not a full reverse-engineering suite by itself |
 | Master orchestrator | Chooses a workflow, applies safety rules, and coordinates specialist instructions | It does not magically install tools or inspect files without access |
 | Specialist skills | Provide platform-specific checklists and analysis guidance | A skill is not a compiled integration or proof that a tool ran |
 | External analysis tools | Perform specialised decompilation or binary inspection when installed locally | Their presence and output do not guarantee complete source recovery |
@@ -295,7 +295,7 @@ The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the in
   <img src="docs/assets/rea-integration.svg" alt="REVERSE ANYTHING X and REA complementary analysis layers" width="100%">
 </p>
 
-See [Project Structure](docs/PROJECT_STRUCTURE.md) for the module map and architecture, the [Engine Setup Guide](docs/ENGINE_SETUP.md) for specialist-tool installation, the [REA Integration Guide](docs/REA_INTEGRATION.md) for optional agent/MCP workflows, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
+See [Project Structure](docs/PROJECT_STRUCTURE.md) for the module map and architecture, the [Engine Setup Guide](docs/ENGINE_SETUP.md) for specialist-tool installation, the [MCP Integration Guide](docs/MCP_INTEGRATION.md) for AI-agent connectivity, the [REA Integration Guide](docs/REA_INTEGRATION.md) for optional companion workflows, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
 
 ## Evidence and recovery levels
 
