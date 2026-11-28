@@ -1,6 +1,10 @@
 ---
-name: omniverse-orchestrator
-description: Coordinate authorised software reverse-engineering workflows, choose the correct specialist skill, and enforce evidence and approval gates.
+name: omniverse-orchestrator-legacy
+description: Compatibility alias for the original OMNIVERSE INFINITY X orchestrator skill. Use reverse-anything-orchestrator for the current project identity.
 ---
-# Orchestrator
-Read the repository root `SKILL.md`. Run `omniverse doctor` and `omniverse analyze` first. Route by file evidence to the relevant specialist. Keep INPUT unchanged. Ask before decompilation, dynamic testing, sensitive data export, network access, installations, or reconstruction edits. Report only completed operations.
+
+# Legacy Orchestrator Skill
+
+This skill name is retained for existing users and integrations. The current master instructions are in the repository root `SKILL.md`, and the current named orchestrator is `skills/reverse-anything-orchestrator/SKILL.md`.
+
+Continue to preserve INPUT, use authorised static analysis only, label evidence tiers, and obtain approval before decompilation or reconstruction.
