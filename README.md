@@ -248,6 +248,7 @@ REVERSE ANYTHING X now has a real adapter layer inspired by the complementary st
 | Managed .NET PE | ILSpy + optional Ghidra | Managed PE detection, project-style decompilation and optional Ghidra cross-inspection |
 | Web source/bundles | Built-in inventory | Detailed dependency/source-map graph extraction is planned |
 | iOS IPA / AAB | Not yet automated | Detection/planning only; dedicated adapters are future work |
+| Agent-guided investigations | REA (optional CLI / MCP) | Native function investigation and JavaScript/Electron ASAR tracing when REA is separately installed and configured |
 
 Install the tools you want to use separately from their official projects. REVERSE ANYTHING X does not silently download or install third-party binaries.
 
@@ -263,6 +264,9 @@ reverse-anything deep-analyze --file app.apk --approve
 
 # Run matching engines on a Windows executable or native binary
 reverse-anything deep-analyze --file sample.exe --approve
+
+# Optionally ask REA to inspect a known native function/address
+reverse-anything deep-analyze --file sample.exe --approve --rea-function main --rea-provider ghidra
 
 # Increase the per-engine timeout when needed
 reverse-anything deep-analyze --file firmware.bin --approve --timeout 3600
@@ -286,7 +290,7 @@ The target must be inside `WORKSPACE/INPUT`. Symbolic links are rejected; the in
   <img src="docs/assets/evidence-graph.svg" alt="Unified evidence graph with Ghidra direct-call edges and radare2 facts" width="100%">
 </p>
 
-See the [Engine Setup Guide](docs/ENGINE_SETUP.md) for official installation sources and PATH configuration, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
+See the [Engine Setup Guide](docs/ENGINE_SETUP.md) for specialist-tool installation, the [REA Integration Guide](docs/REA_INTEGRATION.md) for optional agent/MCP workflows, [Analysis Reports](docs/ANALYSIS_REPORTS.md) for output interpretation, and the [FAQ](docs/FAQ.md) for common questions.
 
 ## Evidence and recovery levels
 
