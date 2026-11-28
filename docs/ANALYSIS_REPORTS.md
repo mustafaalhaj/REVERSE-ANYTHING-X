@@ -38,6 +38,8 @@ WORKSPACE/
     └── deep/
         └── sample.apk_<sha256-prefix>/
             ├── input/                  # staged copy passed to engines
+            ├── BINARY_METADATA.md      # native PE/ELF/Mach-O header summary, when applicable
+            ├── binary_metadata.json    # machine-readable native metadata, when applicable
             ├── jadx/                   # when JADX is available
             ├── apktool/                # when Apktool is available
             ├── ghidra-project/         # when Ghidra is available
