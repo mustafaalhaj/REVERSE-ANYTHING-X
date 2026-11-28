@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omniverse.binary_formats import FormatError, inspect_binary, parse_elf, parse_macho, parse_pe, write_binary_report
+from reverse_anything_x.binary_formats import FormatError, inspect_binary, parse_elf, parse_macho, parse_pe, write_binary_report
 
 
 def make_pe():
